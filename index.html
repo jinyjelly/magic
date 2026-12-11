@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>마법사의 탑 탈출 · 중1 문자와 식</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Nanum+Myeongjo:wght@400;700&family=Yeon+Sung&display=swap" rel="stylesheet">
+<style>
+:root{--night:#120d24;--violet:#2b1d4f;--violet2:#3d2a6b;--gold:#e8c46a;--gold2:#b38b2e;--mint:#7fe0c4;--rose:#e57a9b;--parch:#f6ecd2;--ink:#2a1d10}
+*{box-sizing:border-box}
+html,body{margin:0;color:#efe6ff;font-family:"Nanum Myeongjo",serif;background:var(--night)}
+body{min-height:100vh;background:radial-gradient(1200px 600px at 20% -10%,#3b2766,transparent 60%),radial-gradient(900px 500px at 110% 110%,#1f3a5a,transparent 60%),var(--night)}
+#app{max-width:1240px;margin:0 auto;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px}
+header{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-family:"Song Myung",serif;font-weight:400;font-size:32px;margin:0;color:var(--gold);text-shadow:0 0 18px rgba(232,196,106,.45)}
+.floor{font-family:"Song Myung";font-size:18px;padding:4px 14px;border:1px solid var(--gold2);border-radius:999px;background:rgba(232,196,106,.08)}
+.sp{flex:1}
+.tb{font-family:"Nanum Myeongjo";font-weight:700;font-size:14px;color:var(--gold);background:rgba(43,29,79,.8);border:1px solid var(--gold2);border-radius:8px;padding:7px 12px;cursor:pointer}
+.tb:hover{background:#3d2a6b}
+.tb:focus-visible,.btn:focus-visible,.cb:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#stage{position:relative;border-radius:14px;overflow:hidden;border:1px solid #5a4590;box-shadow:0 0 0 4px rgba(90,69,144,.25),0 20px 40px rgba(0,0,0,.5)}
+#cv{display:block;width:100%;height:auto;cursor:pointer;touch-action:none;background:#0b0818}
+#toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:80%;padding:9px 18px;border-radius:12px;background:rgba(18,13,36,.92);border:1px solid var(--gold2);color:#f4ecff;font-size:15px;line-height:1.55;text-align:center;word-break:keep-all;opacity:0;transition:opacity .25s;pointer-events:none;box-shadow:0 0 20px rgba(232,196,106,.2)}
+#toast.show{opacity:1}
+#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .45s}
+.pad{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.cb{font-family:"Nanum Myeongjo";font-weight:700;font-size:15px;min-width:48px;padding:7px 10px;border-radius:10px;border:1px solid #5a4590;background:#221842;color:var(--gold);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+.cb:active{background:#3d2a6b}
+.keys{font-size:12.5px;color:#a99cc9;text-align:center;margin-top:6px;word-break:keep-all}
+/* grimoire panel */
+aside{background:linear-gradient(#2a1d4d,#1c1436);border:1px solid #5a4590;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px;align-self:start}
+aside h3{font-family:"Song Myung";font-weight:400;font-size:19px;margin:0;color:var(--gold)}
+.pages{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pg{aspect-ratio:3/4;border-radius:4px;display:grid;place-items:center;font-family:"Song Myung";font-size:17px;color:#6f5fa0;border:1px dashed #5a4590;background:rgba(0,0,0,.2)}
+.pg.got{color:var(--ink);background:linear-gradient(135deg,#fbf3dc,#e6d5a8);border:1px solid var(--gold2);cursor:pointer}
+.pg.sol{background:linear-gradient(135deg,#d6fff0,#8fe0c4);border-color:#4fb79a}
+.bag{display:flex;gap:6px;flex-wrap:wrap;min-height:44px}
+.bag span{padding:6px 10px;border-radius:8px;background:rgba(127,224,196,.12);border:1px solid #4fb79a;font-size:14px}
+.mana{display:flex;gap:4px}.mana i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#c9b8ff,#6a4fd0);box-shadow:0 0 8px #8a6cff}.mana i.off{background:#2a2244;box-shadow:none}
+.small{font-size:12.5px;color:#b8acd8;line-height:1.5}
+@media (max-width:900px){#app{grid-template-columns:1fr}aside{order:3}}
+/* modal: grimoire spread */
+#veil{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:14px;background:rgba(8,5,18,.8)}
+#veil[hidden]{display:none}
+#card{position:relative;width:min(1120px,100%);max-height:92vh;overflow:auto;background:linear-gradient(90deg,#efe0bb,#f8efd8 6%,#f8efd8 47%,#d9c79c 50%,#f8efd8 53%,#f8efd8 94%,#efe0bb);color:var(--ink);border-radius:10px;padding:22px 24px 18px;box-shadow:0 0 0 6px #4a2f1a,0 0 0 8px var(--gold2),0 30px 60px rgba(0,0,0,.6);animation:open .35s ease-out}
+#card.narrow{width:min(720px,100%);background:linear-gradient(#f8efd8,#efe0bb)}
+@keyframes open{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+#card.shake{animation:sh .35s}
+@keyframes sh{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.hd h2{font-family:"Song Myung";font-weight:400;font-size:26px;margin:0;flex:1;color:#4a2a10}
+.x{width:36px;height:36px;border-radius:50%;border:1px solid #4a2a10;background:transparent;font-size:20px;cursor:pointer;color:#4a2a10}
+.lead{margin:0 0 10px;font-size:15.5px;line-height:1.7;color:#4a3a26;word-break:keep-all}
+.spread{display:grid;grid-template-columns:1.6fr 1fr;gap:26px;align-items:start}
+@media (max-width:760px){.spread{grid-template-columns:1fr}#card{background:linear-gradient(#f8efd8,#efe0bb)}}
+.pimg{background:#fff;border:1px solid #c9b07a;padding:6px;box-shadow:0 4px 10px rgba(0,0,0,.12)}.pimg img{display:block;width:100%;height:auto}.ptxt{padding:12px 14px;font-size:16px;line-height:1.7;color:#2a1d10;font-family:"Nanum Myeongjo","Noto Serif CJK KR",serif}.ptxt .pn{display:block;margin-bottom:6px;color:#7a3a2a}.ptxt .q{margin:6px 0}.ptxt i{font-family:"DejaVu Serif",serif}.pfig{display:block;width:100%;max-width:300px;margin:6px auto}
+.rid{min-height:220px;padding:16px 18px;border:1px solid #c9b07a;border-radius:6px;background:rgba(255,255,255,.35);font-family:"Yeon Sung",cursive;font-size:23px;line-height:1.55;color:#2a1650;word-break:keep-all;position:relative}
+.rid .sig{display:block;text-align:right;font-size:19px;color:#7a4a20;margin-top:8px}
+.rid.locked{display:grid;place-items:center;text-align:center;font-family:"Nanum Myeongjo";font-size:15px;color:#6a5a40}
+.glyph{letter-spacing:3px;font-size:22px;color:#9a7ac8;filter:blur(.3px)}
+.btn{font-family:"Nanum Myeongjo";font-weight:700;font-size:15px;padding:9px 18px;border-radius:10px;border:1px solid #3d2a6b;background:#3d2a6b;color:#f6ecd2;cursor:pointer}
+.btn:hover{background:#523a8c}.btn.ghost{background:transparent;color:#3d2a6b}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.msg{min-height:1.5em;text-align:center;margin:10px 0 6px;font-size:15px;word-break:keep-all}
+.msg.good{color:#1f7a5a;font-weight:700}.msg.bad{color:#a8322a;font-weight:700}
+.wg{background:rgba(255,255,255,.4);border:1px solid #c9b07a;border-radius:10px;padding:12px;margin:8px 0}
+.wg svg{display:block;width:100%;height:auto}
+.opt{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:84px;border:1px solid #3d2a6b;border-radius:10px;padding:8px 12px;margin:4px;background:#fffaf0;cursor:pointer;font-size:16px;font-family:"DejaVu Serif","Nanum Myeongjo",serif}
+.opt.on{background:#d9ccff;box-shadow:0 0 0 2px #6a4fd0 inset}
+.opt.ok{background:#cdeedd}.opt.no{background:#f6d0d0}
+.opt[disabled]{opacity:.4;cursor:default}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;font-size:.9em;margin:0 2px}.fr span:first-child{border-bottom:1.3px solid currentColor;padding:0 3px}
+.mth{font-family:"DejaVu Serif",serif;font-style:italic}
+.shelf3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sh{min-height:96px;border:2px solid #7a4a20;border-radius:6px;background:repeating-linear-gradient(#e8d5aa 0 38px,#7a4a20 38px 42px);padding:6px;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start}
+.bk{padding:6px 8px;border-radius:3px;background:#3d2a6b;color:#fff;font-family:"DejaVu Serif",serif;font-style:italic;cursor:pointer;font-size:15px}
+.bk.on{outline:3px solid var(--gold)}
+.spines{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.spine{height:70px;border-radius:3px;display:grid;place-items:end center;padding-bottom:6px;font-size:13px;font-weight:700;color:#fff;cursor:pointer}
+.slider{display:grid;grid-template-columns:120px 1fr 70px;gap:10px;align-items:center;margin:6px 0}
+.slider input{width:100%;accent-color:#6a4fd0}.slider b{text-align:right;font-size:18px}
+.nbg{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.nb{aspect-ratio:3/4;display:grid;place-items:center;font-family:"Song Myung";font-size:18px;border:1px dashed #a88a52;color:#a88a52;border-radius:4px}
+.nb.got{border:1px solid #3d2a6b;color:#2a1650;background:#fffaf0;cursor:pointer}.nb.sol{background:#cdeedd}
+.hint{border-left:4px solid #6a4fd0;background:rgba(255,255,255,.5);padding:9px 12px;margin:8px 0;font-size:15px;line-height:1.6;word-break:keep-all}
+/* screens */
+.screen{position:fixed;inset:0;z-index:30;display:grid;place-items:center;overflow:auto;padding:16px;background:radial-gradient(800px 500px at 50% 20%,#3b2766,#0b0818 70%)}
+.screen[hidden]{display:none}
+.sbox{width:min(760px,100%);text-align:center}
+.sbox h1{font-family:"Song Myung";font-weight:400;font-size:min(78px,11vw);line-height:1.2;white-space:nowrap;margin:10px 0 16px;color:var(--gold);text-shadow:0 0 30px rgba(232,196,106,.5)}
+.sbox .sub{color:#c9bde8;letter-spacing:3px;margin-bottom:12px}
+.story{text-align:left;background:linear-gradient(#f8efd8,#efe0bb);color:var(--ink);padding:18px 22px;border-radius:10px;line-height:1.85;font-size:15.5px;word-break:keep-all;box-shadow:0 0 0 4px #4a2f1a,0 0 0 6px var(--gold2)}
+.story b{color:#5a2a9a}
+.hero{width:min(440px,100%);display:block;margin:0 auto}
+</style>
+</head>
+<body>
+<div id="app">
+ <header><h1>마법사의 탑 탈출</h1><span class="floor" id="floorName">1층 · 연금술 실험실</span><span class="sp"></span>
+  <button class="tb" id="hintBtn" type="button">힌트 수정구</button><button class="tb" id="nbBtn" type="button">모은 마법서</button><button class="tb" id="sndBtn" type="button">소리 켬</button></header>
+ <main>
+  <div id="stage"><canvas id="cv" width="960" height="620" tabindex="0" aria-label="마법사의 탑. 바닥을 클릭해 걷고, 물건을 클릭해 살핀다. 방향키로도 걸을 수 있다."></canvas><div id="toast" role="status"></div><div id="fade"></div></div>
+  <div class="pad"><button class="cb" data-k="up" type="button" aria-label="위">▲</button><button class="cb" data-k="left" type="button" aria-label="왼쪽">◀</button><button class="cb" data-k="right" type="button" aria-label="오른쪽">▶</button><button class="cb" data-k="down" type="button" aria-label="아래">▼</button><button class="cb" data-k="act" type="button">살피기</button><button class="cb" data-k="drop" type="button">내려놓기</button></div>
+  <div class="keys">바닥을 클릭하면 걸어가고, 물건을 클릭하면 다가가 살핀다 · 방향키/WASD로도 걷는다 · E 또는 Space 살피기 · Q 들고 있는 물건 내려놓기</div>
+ </main>
+ <aside>
+  <div><h3>마법서 낱장</h3><div class="small">주운 낱장을 누르면 다시 펼쳐 본다. 민트색은 수수께끼까지 푼 낱장.</div></div>
+  <div class="pages" id="pages"></div>
+  <div><h3>손에 든 것</h3><div class="bag" id="bag"></div></div>
+  <div><h3>마나</h3><div class="mana" id="mana"></div><div class="small" style="margin-top:6px">틀린 주문을 쓰면 마나가 새어 나간다. 다 새면 잠시 쉬었다가 다시 차오른다.</div></div>
+ </aside>
+</div>
+<div id="veil" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="cTitle"></div></div>
+<div class="screen" id="intro"><div class="sbox">
+ <svg class="hero" viewBox="0 0 440 180" aria-hidden="true"><defs><radialGradient id="wzMoon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d0"/><stop offset="1" stop-color="#e8c46a" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="330" cy="50" r="60" fill="url(#wzMoon)"/><circle cx="330" cy="50" r="20" fill="#fff6d0"/>
+  <path d="M190 180V70l30-40 30 40v110z" fill="#2b1d4f" stroke="#e8c46a"/><path d="M180 72h80l-40-62z" fill="#3d2a6b" stroke="#e8c46a"/><rect x="210" y="96" width="20" height="26" rx="10" fill="#ffd27a"/><rect x="210" y="140" width="20" height="26" rx="10" fill="#ffd27a" opacity=".7"/>
+  <g fill="#fff">
+   <circle cx="40" cy="30" r="1.5"/><circle cx="90" cy="70" r="1"/><circle cx="130" cy="20" r="1.5"/><circle cx="400" cy="120" r="1"/><circle cx="60" cy="130" r="1"/><circle cx="380" cy="150" r="1.5"/>
+  </g></svg>
+ <h1>마법사의 탑 탈출</h1>
+ <div class="sub" style="margin:-4px 0 10px;color:#e8c46a;font-size:15px">중학교 1학년 3단원 · 문자와 식</div>
+ <div class="story">대마법사 <b>에녹</b>의 견습생이 된 지 사흘째. 스승이 여행을 떠나며 탑의 문을 모두 봉인해 버렸다. 탑에서 나가려면 스승이 곳곳에 숨겨 둔 <b>마법서 낱장 열아홉 장</b>을 모아야 한다.<br>
+ 낱장 왼쪽 면에는 문제가, 오른쪽 면에는 봉인된 수수께끼가 있다. 문제를 풀어 낱장을 <b>해독</b>하면 수수께끼가 드러나고, 수수께끼가 시키는 대로 탑의 마법 도구를 움직여야 길이 열린다.<br>
+ 낱장은 그냥 놓여 있지 않다. 불을 <b>끄고</b>, 수정구를 <b>닦고</b>, 양탄자를 <b>걷고</b>, 고양이를 <b>달래야</b> 나온다. 2층부터는 수수께끼 하나를 풀어야 다음 낱장이 나타난다. 꼭대기의 귀환의 문을 열어라!</div>
+ <div class="row" style="margin-top:16px"><button class="btn" id="startBtn" type="button" style="font-size:18px">탑에 들어서기</button><button class="btn ghost" id="newBtn" type="button" hidden style="color:#efe6ff;border-color:#efe6ff">처음부터</button></div>
+</div></div>
+<div class="screen" id="win" hidden><div class="sbox">
+ <svg class="hero" viewBox="0 0 440 180" aria-hidden="true"><ellipse cx="220" cy="100" rx="90" ry="70" fill="none" stroke="#7fe0c4" stroke-width="6"/><ellipse cx="220" cy="100" rx="70" ry="52" fill="#7fe0c4" opacity=".25"/><path d="M220 60l8 22h22l-18 14 7 22-19-14-19 14 7-22-18-14h22z" fill="#e8c46a"/></svg>
+ <h1>탑 탈출!</h1><div class="sub" id="winSub"></div><div class="story" id="winStory"></div>
+ <div class="row" style="margin-top:16px"><button class="btn" id="againBtn" type="button">처음부터 다시</button></div>
+</div></div>
+
+<script>
+'use strict';
+var IMG={};
+var KEY='wizardTowerG1U3_v1';
+var NOTE={
+1:'(2)의 답을 구했는가? 그 식은 5000원을 내고 물건을 산 뒤 받는 거스름돈이다.\n이 실험실 오른쪽 벽 선반의 약병들에는 식이 하나씩 적혀 있다.\n그중 (2)의 답과 같은 식이 적힌 약병을 골라 솥에 부어라.',
+2:'옳지 않은 식을 찾았는가?\n그 식의 오른쪽(기호를 생략한 결과)을 바르게 고쳐 쓴 식이 새겨진 룬 돌 하나를 들어, 바닥의 빛나는 마법진 위에 올려라.\n잘못된 룬 돌을 올리면 마법진이 돌을 튕겨 낸다.',
+3:'넓이를 식으로 나타냈는가?\n실험실 왼쪽 벽의 표어 두루마리 틀도 똑같은 방식으로 나뉘어 있다(세로 11 cm, 칸 사이 1 cm).\n색칠한 부분의 넓이가 60 cm²가 되도록 두루마리의 가로 길이를 맞춰 펼쳐라.',
+4:'가장 큰 값만 구하고 끝내지 마라.\n다섯 식의 값을 x=−2, y=3일 때 모두 구하라. 실험실 곳곳의 촛대 다섯 개에 그 식들이 하나씩 붙어 있다.\n값이 가장 작은 식의 촛대부터 큰 식의 촛대까지 차례로 불을 밝혀라. 순서가 틀리면 바람이 불을 모두 끈다.',
+5:'동류항을 찾았는가?\n바닥에 쏟아진 \"항\" 여섯 권을 동류항끼리만 같은 칸에 꽂아라.\n칸은 세 개, 비는 칸이 있어서는 안 된다.',
+6:'계산한 식을 보라. 그 식의 x에 "지금 깨어 있는 빛구슬의 수"를 넣는다.\n식의 값만큼 은빛 이슬을 대야에 떨어뜨려야 물약이 완성되는데, 이 서고에는 이슬이 한 방울도 없다.\n빛구슬을 몇 개 깨워 두어야 이슬 없이도 물약이 완성될까? 알맞게 깨운 뒤 은빛 대야를 살펴라.',
+7:'계산한 식을 얻었는가?\n그 식의 x 자리에 마법서의 번호를 넣었을 때, 식의 값이 정확히 2가 되는 책 한 권만 진짜 열쇠책이다.\n오른쪽 벽 번호 책장에서 그 책을 뽑아라.',
+8:'어떤 다항식을 구했는가?\n실은 유령 사서가 원래 하려던 일은 그 다항식에 2x−3을 \"더하는\" 것이었다.\n원래 하려던 계산의 결과가 새겨진 판을 유령의 책상에서 찾아 손을 얹어라.',
+9:'빈칸에 들어갈 식을 찾았는가?\n서고 왼쪽 벽의 문에는 4(x+2)−5 = 3x+□ 이 새겨져 있다. □에 그 식을 끼워라.\n항등식의 문은 x에 어떤 수를 넣어도 양쪽 값이 같을 때만 열린다. 다이얼로 x를 바꿔 가며 확인해도 좋다.',
+10:'등식의 성질을 바르게 쓴 문장을 골랐는가?\n천문대의 쌍둥이 저울은 지금 3x−4 와 11 로 수평이다. 저울은 \"양쪽에 똑같이\" 거는 주문만 견딘다.\n주문을 차례로 걸어 왼쪽 접시에 x 하나만 남겨라. 그때 오른쪽 접시의 무게가 별지도 서랍의 번호다.',
+11:'이항이 무엇인지 알았는가?\n망원경의 렌즈 여섯 장에는 4x+3=19를 손본 식이 하나씩 새겨져 있다.\n\"좌변의 +3을 이항한 것\"과 똑같은 결과를 담은 렌즈를 모두 끼워야 초점이 맞는다. 하나라도 빠지거나 틀린 렌즈가 끼면 흐려진다.',
+12:'해가 x=−2인 방정식만 찾고 끝내지 마라.\n별지도 탁자의 다섯 별에는 ①~⑤의 방정식이 하나씩 깃들어 있다. 다섯 방정식의 해를 모두 구해,\n해가 가장 작은 별부터 가장 큰 별까지 차례로 이어라. 별자리가 완성되면 천장이 열린다.',
+13:'해가 같은 방정식을 찾았는가?\n아스트롤라베의 세 고리에는 2x−1, x+4, 그리고 ③번 방정식의 \"좌변에서 우변을 뺀 식\"이 새겨져 있다.\n첫째 고리와 둘째 고리의 값이 같아지고, 셋째 고리의 값이 0이 되는 눈금에 바늘을 맞춰라.',
+14:'방정식의 해를 구했는가?\n천문대의 돔은 손잡이를 해의 값만큼 "바퀴" 돌려야 열린다.\n손잡이는 한 번에 1/5바퀴씩만 돈다. 지나치면 처음부터.',
+15:'a를 구했는가? 두 방정식의 해 x=3과 구한 a를 둘째 방정식 ax−7=x+a에 함께 넣어 보라. 양변이 같은 값이 될 것이다.\n소환의 솥에는 정확히 그 a의 값만큼 별가루를 떠 넣고 저어야 한다.',
+16:'높이를 구했는가?\n제물 상자는 그 직육면체와 겉넓이가 꼭 같아야 한다. 그런데 이 방의 상자 틀은 가로 2 cm, 세로 3 cm로 굳어 있다.\n높이를 몇 cm로 빚어야 할까? 상자 틀의 높이를 맞춰 빚어라.',
+17:'m−n이 언제나 같은 까닭을 알았는가?\n이 방의 거울 다섯 개에는 일차식이 하나씩 비친다. x=3일 때의 값에서 x=−1일 때의 값을 뺀 것이 네 답과 다른 거울은 가짜다.\n가짜 거울만 모두 깨뜨려라. 진짜를 깨면 거울이 모두 되살아난다.',
+18:'해가 자연수가 되게 하는 a를 모두 찾았는가?\n소환진 둘레의 돌 여섯 개에는 a의 값이 새겨져 있다. 그 a를 넣었을 때 방정식의 해가 자연수가 되는 돌만 밝히고,\n가운데 제단에 손을 얹어라.',
+19:'형이 동생을 만나는 순간을 구했는가?\n귀환의 문은 그 순간을 그대로 재현해야 열린다. 형의 모래시계에는 형이 걸은 시간을, 동생의 모래시계에는 동생이 걸은 시간을,\n가운데 룬에는 두 사람이 만난 곳까지 집에서부터의 거리를 새겨라.'
+};
+var SOLVED={1:'s1',2:'s2',3:'s3',4:'s4',5:'p5',6:'p6',7:'p7',8:'p8',9:'p9',10:'p10',11:'p11',12:'p12',13:'p13',14:'p14',15:'p15',16:'p16',17:'p17',18:'p18',19:'win'};
+var FLOORS=['1층 · 연금술 실험실','2층 · 서고','3층 · 천문대','꼭대기 · 소환의 방'];
+var $=function(i){return document.getElementById(i);};
+var cv=$('cv'),ctx=cv.getContext('2d'),VW=960,VH=620;
+(function(){var d=Math.min(2,window.devicePixelRatio||1);cv.width=VW*d;cv.height=VH*d;ctx.setTransform(d,0,0,d,0,0);})();
+var N=13,OX=480,OY=178,WH=168,WS=1,WX=0,WY=4;
+var S;
+function fresh(){return{r:0,x:7,y:1,probs:[],f:{},hold:null,lit:[],orbs:[0,0,0,0,0],wipe:0,spin:0,around:{},mirror:[0,0,0,0,0],stones:[0,0,0,0,0,0],dec:[],mana:5,wrongs:0,hints:0,hn:{},t0:Date.now(),started:false,win:false};}
+S=fresh();
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.f){var b=fresh();for(var k in b)if(o[k]!==undefined)b[k]=o[k];S=b;}}}catch(e){}}
+function save(){try{S.x=P.x;S.y=P.y;localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function found(k){return S.probs.indexOf(k)>=0;}
+function F(k){return !!S.f[k];}
+function setF(k){S.f[k]=1;save();renderUI();}
+/* sound */
+var AC=null,SND=true;
+function tone(f,d,t,v){if(!SND)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.3));o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.3));}catch(e){}}
+function chime(){[784,988,1175].forEach(function(f,i){setTimeout(function(){tone(f,.35,'sine',.1);},i*90);});}
+function tada(){[523,659,784,1046,1318].forEach(function(f,i){setTimeout(function(){tone(f,.3,'triangle');},i*100);});}
+function fizz(){tone(160,.35,'sawtooth',.07);}
+var shakeT=0;
+function leak(t){S.mana--;S.wrongs++;shakeT=.4;fizz();var ex='';if(S.mana<=0){S.mana=5;ex=' 마나가 바닥났다… 잠시 숨을 고르자 마나가 다시 차올랐다.';}save();renderUI();if(t!==false)toast((t||'펑! 주문이 틀어져 마나가 새어 나갔다.')+ex);}
+var toastT;function toast(t){var e=$('toast');e.innerHTML=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove('show');},Math.max(2600,t.length*80));}
+/* iso helpers */
+function iso(x,y){return[OX+(x-y)*32,OY+(x+y)*16];}
+function poly(pts,fill,stroke,lw){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(var i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1;ctx.stroke();}}
+function up(p,h){return[p[0],p[1]-h];}
+function prism(i,j,w,d,h,top,l,r,st){var a=iso(i,j),b=iso(i+w,j),c=iso(i+w,j+d),e=iso(i,j+d);
+ poly([e,c,up(c,h),up(e,h)],l,st);poly([c,b,up(b,h),up(c,h)],r,st);poly([up(a,h),up(b,h),up(c,h),up(e,h)],top,st);}
+function ctr(i,j,w,d){return iso(i+(w||1)/2,j+(d||1)/2);}
+function CI(x,y,r,f,s,lw){ctx.beginPath();ctx.arc(x,y,r,0,7);if(f){ctx.fillStyle=f;ctx.fill();}if(s){ctx.strokeStyle=s;ctx.lineWidth=lw||1;ctx.stroke();}}
+function EL(x,y,rx,ry,f,s,lw){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);if(f){ctx.fillStyle=f;ctx.fill();}if(s){ctx.strokeStyle=s;ctx.lineWidth=lw||1;ctx.stroke();}}
+function TX(t,x,y,sz,c,f,al){ctx.font=(sz||13)+'px '+(f||'"Nanum Myeongjo",serif');ctx.fillStyle=c||'#fff';ctx.textAlign=al||'center';ctx.textBaseline='middle';ctx.fillText(t,x,y);}
+function plate(t,x,y,w){ctx.font='bold 13px "DejaVu Serif",serif';var tw=w||ctx.measureText(t).width+14;poly([[x-tw/2,y-10],[x+tw/2,y-10],[x+tw/2,y+10],[x-tw/2,y+10]],'rgba(246,236,210,.95)','#6a4a20',1);TX(t,x,y+1,13,'#2a1650','bold 13px "DejaVu Serif",serif'.replace('bold 13px ',''));}
+function fracTxt(n,d,x,y,c){ctx.font='italic 12px "DejaVu Serif",serif';ctx.fillStyle=c||'#fff';ctx.textAlign='center';ctx.textBaseline='middle';if(!d){ctx.fillText(n,x,y);return;}var w=Math.max(ctx.measureText(n).width,ctx.measureText(d).width)+4;ctx.fillText(n,x,y-7);ctx.fillText(d,x,y+8);ctx.strokeStyle=c||'#fff';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.lineTo(x+w/2,y);ctx.stroke();}
+function wallR(a,b,v0,v1){var p=iso(a,0),q=iso(b,0);return[up(p,v0),up(q,v0),up(q,v1),up(p,v1)];}
+function wallL(a,b,v0,v1){var p=iso(0,a),q=iso(0,b);return[up(p,v0),up(q,v0),up(q,v1),up(p,v1)];}
+function bboxPts(pts){var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;pts.forEach(function(p){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1]);});return[x0,y0,x1-x0,y1-y0];}
+/* ===== rooms & objects ===== */
+var R=[];
+function room(){return R[S.r];}
+function objs(){return room().objs.filter(function(o){return !o.show||o.show();});}
+function O(ri,o){o.w=o.w||1;o.d=o.d||1;R[ri].objs.push(o);return o;}
+function page(ri,k,x,y,cond){O(ri,{id:'page'+k,name:'마법서 낱장',x:x,y:y,page:1,hb:30,show:function(){return cond()&&!found(k);},draw:function(o,t){var c=ctr(o.x,o.y),b=Math.sin(t*3+k)*3;ctx.save();ctx.translate(c[0],c[1]-18+b);ctx.shadowColor='#e8c46a';ctx.shadowBlur=16;ctx.rotate(-.15);poly([[-11,-8],[11,-8],[11,8],[-11,8]],'#fbf3dc','#8a6a2a',1.2);ctx.shadowBlur=0;TX('✦',0,0,11,'#6a4fd0');ctx.restore();EL(c[0],c[1],10,4,'rgba(232,196,106,.25)');},act:function(){getProb(k);}});}
+var THEME=[{f1:'#3a3159',f2:'#332a50',w:'#2a2046',w2:'#241b3d',trim:'#e8c46a',glow:'#7fe0c4'},{f1:'#4a3426',f2:'#422e22',w:'#3a2618',w2:'#33210f',trim:'#e8c46a',glow:'#ffd27a'},{f1:'#1f2a4f',f2:'#1b2546',w:'#16203d',w2:'#121a33',trim:'#9fc6ff',glow:'#9fc6ff'},{f1:'#43203a',f2:'#3b1c33',w:'#2e1428',w2:'#281123',trim:'#e57a9b',glow:'#e57a9b'}];
+for(var ri=0;ri<4;ri++)R.push({objs:[],start:[8,1]});
+R[0].intro='연금술 실험실. 솥이 보글거리고, 오른쪽 위 구석의 나선 계단은 금빛 봉인 네 개로 잠겨 있다.';
+R[1].intro='2층 서고. 책들이 저절로 소곤거린다. 공중에 책 한 권이 빙글빙글 날아다닌다.';
+R[2].intro='3층 천문대. 둥근 천장 너머로 별이 쏟아진다. 커다란 저울과 망원경이 보인다.';
+R[3].intro='꼭대기 소환의 방. 바닥에 붉은 소환진이 새겨져 있고, 구석에 잠든 귀환의 문이 있다.';
+R[1].start=[9,1];R[2].start=[9,10];R[3].start=[6,0];
+/* ---------- ROOM 1 : alchemy lab ---------- */
+function desk(o){prism(o.x,o.y,1,1,30,'#7a5230','#5a3a1e','#4a2f18','#2a1608');}
+O(0,{id:'flask',name:'끓는 플라스크',x:1,y:1,solid:1,hb:90,draw:function(o,t){desk(o);var c=ctr(1,1);c=up(c,30);EL(c[0],c[1]-14,12,13,'rgba(170,240,210,.35)','#cfeee4',1.5);ctx.fillStyle='rgba(127,224,196,.8)';ctx.beginPath();ctx.ellipse(c[0],c[1]-10,10,8,0,0,Math.PI);ctx.fill();poly([[c[0]-4,c[1]-40],[c[0]+4,c[1]-40],[c[0]+4,c[1]-26],[c[0]-4,c[1]-26]],'rgba(170,240,210,.35)','#cfeee4');
+  if(!F('fire')){for(var i=0;i<3;i++){var p=(t*1.4+i/3)%1;CI(c[0]-3+i*3,c[1]-40-p*26,2+p*2,'rgba(220,255,240,'+(1-p)*.7+')');}}},
+ act:function(){if(found(1)){toast('식은 플라스크다.');return;}if(!F('fire')){toast('플라스크가 펄펄 끓고 있다. 유리 속에 돌돌 말린 종이가 비치지만, 너무 뜨거워 손을 댈 수 없다.');return;}getProb(1,'불을 끄자 플라스크가 식었다. 마개를 열고 돌돌 말린 마법서 낱장을 꺼냈다!');}});
+O(0,{id:'burner',name:'알코올 버너',x:2,y:1,solid:1,hb:70,draw:function(o,t){desk(o);var c=up(ctr(2,1),30);poly([[c[0]-8,c[1]],[c[0]+8,c[1]],[c[0]+6,c[1]-12],[c[0]-6,c[1]-12]],'#b8c0cc','#5a6270');if(!F('fire')){ctx.fillStyle='#ffb347';ctx.beginPath();ctx.moveTo(c[0]-5,c[1]-12);ctx.quadraticCurveTo(c[0],c[1]-34-Math.sin(t*14)*3,c[0]+5,c[1]-12);ctx.fill();}},
+ act:function(){if(F('fire')){toast('버너는 꺼져 있다.');return;}setF('fire');tone(200,.3,'sine');toast('후— 버너의 불을 껐다. 옆 플라스크의 보글거림이 잦아든다.');}});
+O(0,{id:'crystal',name:'뿌연 수정구',x:5,y:1,solid:1,hb:80,draw:function(o,t){var c=ctr(5,1);prism(5,1,1,1,24,'#5a4a7a','#3d2f5a','#33284d');c=up(c,24);var cl=Math.min(1,S.wipe/3);CI(c[0],c[1]-18,17,'rgba('+(120+cl*80)+','+(110+cl*100)+',200,.85)','#d9ccff',1.5);ctx.globalAlpha=.6*(1-cl);CI(c[0]-4,c[1]-20,12,'#d9d4e6');ctx.globalAlpha=1;CI(c[0]-6,c[1]-25,4,'rgba(255,255,255,.7)');},
+ act:function(){if(found(2)){toast('맑은 수정구 속에 별빛이 일렁인다.');return;}S.wipe++;save();tone(600+S.wipe*120,.15,'sine');if(S.wipe<3){toast(['소매로 수정구를 닦았다. 뿌연 안개가 조금 걷혔다.','한 번 더 닦았다. 안개 속에 무언가 글씨가 보이기 시작한다…'][S.wipe-1]);return;}getProb(2,'안개가 말끔히 걷히자 수정구 속에서 마법서 낱장이 스르르 떠올랐다!');}});
+O(0,{id:'cauldron',name:'보글거리는 솥',x:3,y:3,solid:1,hb:60,draw:function(o,t){var c=ctr(3,3);EL(c[0],c[1]-4,26,12,'#1a1428');ctx.fillStyle='#2a2238';ctx.beginPath();ctx.ellipse(c[0],c[1]-14,24,20,0,0,Math.PI);ctx.fill();EL(c[0],c[1]-22,24,10,'#3a3050','#6a5a8a',2);EL(c[0],c[1]-22,20,7,F('s1')?'#e8c46a':'#5fd18f');for(var i=0;i<3;i++){var p=(t+i/3)%1;CI(c[0]-10+i*10,c[1]-24-p*20,3,'rgba(160,255,200,'+(1-p)+')');}},
+ act:function(){toast(F('s1')?'솥이 금빛으로 끓고 있다. 첫 번째 봉인이 풀렸다.':'초록 물약이 보글보글. 무언가를 부어 넣을 수 있을 것 같다. 약병은 오른쪽 벽 선반에 있다.');}});
+O(0,{id:'shelf',name:'약병 선반',wall:'R',a:3,b:5,v0:50,v1:110,front:[[3,0],[4,0]],draw:function(o,t){var q=wallR(3,5,60,64);poly(q,'#7a5230');var cols=['#e57a9b','#7fe0c4','#e8c46a','#9fc6ff','#c39bff','#ff9f6a'];for(var i=0;i<6;i++){var p=iso(3+i*.33+.1,0);var x=p[0],y=p[1]-64;poly([[x-4,y],[x+4,y],[x+4,y-16],[x-4,y-16]],cols[i],'#2a1608');poly([[x-2,y-16],[x+2,y-16],[x+2,y-22],[x-2,y-22]],'#ddd');}},act:function(){openBottles();}});
+O(0,{id:'frame',name:'표어 두루마리 틀',wall:'L',a:4,b:6.5,v0:40,v1:130,front:[[0,4],[0,5],[0,6]],draw:function(o,t){var q=wallL(4,6.5,40,130);poly(q,'#e8d5aa','#7a5230',3);for(var r=0;r<2;r++)for(var c=0;c<4;c++){var p0=iso(0,4.25+c*.5),p1=iso(0,4.65+c*.5);var v0=52+r*40,v1=v0+30;poly([up(p0,v0),up(p1,v0),up(p1,v1),up(p0,v1)],'#3f7fd1');}},act:function(){openFrame();}});
+O(0,{id:'circle',name:'룬 마법진',x:5,y:5,hb:20,draw:function(o,t){var c=ctr(5,5);ctx.save();ctx.globalAlpha=.6+.3*Math.sin(t*2);EL(c[0],c[1],28,14,null,F('s2')?'#e8c46a':'#7fe0c4',2);EL(c[0],c[1],18,9,null,F('s2')?'#e8c46a':'#7fe0c4',1);ctx.restore();if(F('s2')){var g=ctr(5,5);ctx.fillStyle='#8a8aa0';EL(g[0],g[1]-6,10,6,'#8a8aa0','#444');fracTxt('ab','4',g[0],g[1]-8,'#fff');}},act:function(){circleAct();}});
+O(0,{id:'rug',name:'붉은 양탄자',x:2,y:6,w:2,d:2,hb:10,show:function(){return !F('rug');},draw:function(o){var a=iso(2,6),b=iso(4,6),c=iso(4,8),e=iso(2,8);poly([a,b,c,e],'#9a2f3a','#e8c46a',2);var m=ctr(2,6,2,2);EL(m[0],m[1],22,11,null,'#e8c46a',1.5);},act:function(){setF('rug');tone(300,.3,'triangle');toast('양탄자를 휙 걷어 냈다! 바닥 뚜껑문 틈에 낱장 하나가 끼어 있다.');}});
+O(0,{id:'trap',name:'뚜껑문',x:2,y:6,w:2,d:2,hb:10,show:function(){return F('rug')&&found(3);},draw:function(){var m=ctr(2,6,2,2);poly([[m[0],m[1]-14],[m[0]+28,m[1]],[m[0],m[1]+14],[m[0]-28,m[1]]],'#4a2f18','#2a1608',2);},act:function(){toast('굳게 닫힌 뚜껑문. 아래는 지하 창고다.');}});
+page(0,3,2,6,function(){return F('rug');});
+O(0,{id:'cat',name:'잠든 검은 고양이',x:7,y:7,solid:1,hb:40,show:function(){return !F('cat');},draw:function(o,t){var c=ctr(7,7);EL(c[0],c[1]-2,20,9,'#5a3a6a');EL(c[0],c[1]-10,16,9,'#141018');CI(c[0]+12,c[1]-16,7,'#141018');poly([[c[0]+8,c[1]-21],[c[0]+10,c[1]-28],[c[0]+13,c[1]-21]],'#141018');poly([[c[0]+13,c[1]-21],[c[0]+16,c[1]-28],[c[0]+18,c[1]-20]],'#141018');TX('z',c[0]+20+Math.sin(t)*3,c[1]-34-((t*8)%10),12,'#c9bde8');poly([[c[0]-8,c[1]+4],[c[0]+8,c[1]+4],[c[0]+8,c[1]+8],[c[0]-8,c[1]+8]],'#fbf3dc');},
+ act:function(){if(S.hold==='fish'){S.hold=null;setF('cat');tone(900,.2,'triangle');toast('냐옹! 생선 냄새에 고양이가 벌떡 일어나 생선을 물고 창턱으로 폴짝 뛰어올랐다. 깔고 자던 방석 위에 낱장이 있다!');return;}toast('고양이가 방석 위에서 쌔근쌔근 잔다. 방석 밑으로 종이 끄트머리가 보인다. 깨우면 할퀼 것 같다… 좋아하는 걸 주면 비켜 줄까?');}});
+page(0,4,7,7,function(){return F('cat');});
+O(0,{id:'barrel',name:'절인 생선 통',x:0,y:8,solid:1,hb:50,draw:function(o){var c=ctr(0,8);EL(c[0],c[1]-2,18,9,'#6a4426');ctx.fillStyle='#7a5230';ctx.fillRect(c[0]-18,c[1]-34,36,32);EL(c[0],c[1]-34,18,9,'#8a6238','#2a1608');ctx.strokeStyle='#3a2410';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(c[0]-18,c[1]-24);ctx.lineTo(c[0]+18,c[1]-24);ctx.moveTo(c[0]-18,c[1]-12);ctx.lineTo(c[0]+18,c[1]-12);ctx.stroke();},
+ act:function(){if(F('cat')){toast('생선 냄새가 진동한다.');return;}if(S.hold){toast('손이 꽉 찼다. 들고 있는 것부터 내려놓자(Q).');return;}S.hold='fish';save();renderUI();tone(500,.1,'square',.05);toast('절인 생선 한 마리를 꺼내 들었다. 윽, 냄새…');}});
+var CAND=[{x:7,y:3,t:'x² + y'},{x:2,y:4,t:'3x − y'},{x:6,y:9,t:'xy'},{x:10,y:6,t:'y/x'},{x:1,y:8,t:'2x + 3y'}];
+var CAND_ORDER=[1,2,3,4,0];
+CAND.forEach(function(c,i){O(0,{id:'cand'+i,name:'촛대 「'+c.t+'」',x:c.x,y:c.y,solid:1,hb:80,draw:function(o,t){var p=ctr(c.x,c.y);ctx.fillStyle='#b38b2e';ctx.fillRect(p[0]-2,p[1]-40,4,40);EL(p[0],p[1],10,5,'#b38b2e');ctx.fillStyle='#f6ecd2';ctx.fillRect(p[0]-4,p[1]-54,8,14);var on=S.lit.indexOf(i)>=0||F('s4');if(on){ctx.save();ctx.shadowColor='#ffb347';ctx.shadowBlur=18;ctx.fillStyle='#ffb347';ctx.beginPath();ctx.ellipse(p[0],p[1]-60-Math.sin(t*12),4,8,0,0,7);ctx.fill();ctx.restore();}plate(c.t,p[0],p[1]-78);},act:function(){candleAct(i);}});});
+var RUNES=[['ac','b'],['a','bc'],['abc',''],['ab','c'],['c','ab']];
+var RUNEPOS=[[9,2],[4,6],[8,10],[6,5],[8,5]];
+RUNES.forEach(function(r,i){O(0,{id:'rune'+i,name:'룬 돌',x:RUNEPOS[i][0],y:RUNEPOS[i][1],hb:30,show:function(){return S.hold!=='rune'+i&&!(F('s2')&&i===0);},draw:function(o){var p=ctr(o.x,o.y);EL(p[0],p[1]-6,15,9,'#6a6a80','#2a2a3a',1.5);fracTxt(r[0],r[1],p[0],p[1]-8,'#e8f7ff');},act:function(){if(F('s2')){toast('평범한 돌이 되었다.');return;}if(S.hold){toast('손이 꽉 찼다. 들고 있는 것부터 내려놓자(Q).');return;}S.hold='rune'+i;save();renderUI();tone(700,.08,'square',.05);toast('룬 돌을 들었다. 마법진에 올릴 수 있다.');}});});
+O(0,{id:'stairs',name:'봉인된 나선 계단',x:8,y:0,solid:1,hb:150,draw:function(o,t){prism(8,0,1,1,150,'#4a3c6a','#3a2f55','#2f2648','#1a1430');var c=up(ctr(8,0),150);var s=[F('s1'),F('s2'),F('s3'),F('s4')];s.forEach(function(v,i){CI(c[0]-15+i*10,c[1]+70,4,v?'#7fe0c4':'#a8322a','#000');});for(var k=0;k<5;k++){var p=iso(8.1+k*.18,0.1);}TX(F('open1')?'↑':'',c[0],c[1]+40,18,'#e8c46a');},act:function(){stairs1();}});
+/* ---------- ROOM 2 : library ---------- */
+O(1,{id:'lectern',name:'독서대',x:4,y:4,solid:1,hb:90,draw:function(o,t){prism(4,4,1,1,40,'#7a5230','#5a3a1e','#4a2f18');var c=up(ctr(4,4),40);poly([[c[0]-16,c[1]-6],[c[0]+16,c[1]-6],[c[0]+12,c[1]+2],[c[0]-12,c[1]+2]],'#8a6238');},act:function(){if(found(5)){toast('빈 독서대.');return;}if(bookRest(GT)){getProb(5,'날던 책이 독서대에 내려앉은 순간 붙잡았다! 책갈피처럼 끼워진 낱장을 빼냈다.');}else toast('책이 머리 위를 빙빙 날고 있다. 독서대에 내려앉을 때를 노리자.');}});
+function bookRest(t){return (t%9)>6.2;}
+O(1,{id:'pile',name:'쏟아진 책 더미',x:2,y:6,solid:1,hb:40,show:function(){return !F('p5');},draw:function(o){var c=ctr(2,6);var cl=['#3d2a6b','#a8322a','#1f7a5a','#b38b2e','#2f5f9a','#7a3a6a'];for(var i=0;i<6;i++){poly([[c[0]-18+(i%3)*6,c[1]-4-i*5],[c[0]+12+(i%2)*4,c[1]-8-i*5],[c[0]+14,c[1]-3-i*5],[c[0]-16,c[1]+1-i*5]],cl[i],'#1a1028');}},act:function(){openBooks();}});
+O(1,{id:'bookcase',name:'세 칸 책장',wall:'L',a:1,b:3.4,v0:20,v1:150,front:[[0,1],[0,2],[0,3]],draw:function(o){var q=wallL(1,3.4,20,150);poly(q,'#5a3a1e','#2a1608',2);for(var s=0;s<3;s++){var v=30+s*40;for(var k=0;k<10;k++){var p0=iso(0,1.15+k*.22),p1=iso(0,1.3+k*.22);poly([up(p0,v),up(p1,v),up(p1,v+30),up(p0,v+30)],['#3d2a6b','#a8322a','#1f7a5a','#b38b2e'][(k+s)%4]);}}},act:function(){toast(F('p5')?'동류항끼리 가지런히 꽂힌 책장.':'칸이 셋인 책장. 비어 있는 칸이 많다.');}});
+page(1,6,1,2,function(){return F('p5');});
+var ORBS=[[1,5],[4,1],[7,2],[10,5],[8,9]];
+ORBS.forEach(function(p,i){O(1,{id:'orb'+i,name:'빛구슬',x:p[0],y:p[1],solid:1,hb:80,draw:function(o,t){var c=ctr(p[0],p[1]);prism(p[0]+.3,p[1]+.3,.4,.4,40,'#6a5a8a','#4a3d6a','#3d3258');c=up(c,40);var on=S.orbs[i];if(on){ctx.save();ctx.shadowColor='#fff3b0';ctx.shadowBlur=24;}CI(c[0],c[1]-14+Math.sin(t*2+i)*3,10,on?'#fff3b0':'#4a4a66','#c9bde8',1);ctx.restore();},act:function(){if(F('p6')){toast('빛구슬이 조용히 떠 있다.');return;}S.orbs[i]=S.orbs[i]?0:1;save();tone(S.orbs[i]?1200:400,.12,'sine');toast(S.orbs[i]?'빛구슬이 깨어나 환하게 빛난다.':'빛구슬이 다시 잠들었다.');}});});
+O(1,{id:'basin',name:'은빛 대야',x:6,y:4,solid:1,hb:60,draw:function(o,t){var c=ctr(6,4);prism(6.2,4.2,.6,.6,30,'#9aa0b8','#7a8098','#6a7088');c=up(c,30);EL(c[0],c[1],22,11,'#c9d0e6','#6a7088',2);EL(c[0],c[1],16,7,F('p6')?'#c39bff':'#6f7896');},act:function(){basinAct();}});
+page(1,7,5,4,function(){return F('p6');});
+O(1,{id:'numwall',name:'번호 책장',wall:'R',a:1,b:3.6,v0:20,v1:150,front:[[1,0],[2,0],[3,0]],draw:function(o){var q=wallR(1,3.6,20,150);poly(q,'#5a3a1e','#2a1608',2);for(var s=0;s<3;s++){var v=30+s*40;for(var k=0;k<10;k++){var p0=iso(1.1+k*.24,0),p1=iso(1.28+k*.24,0);poly([up(p0,v),up(p1,v),up(p1,v+30),up(p0,v+30)],['#2f5f9a','#7a3a6a','#b38b2e','#1f7a5a'][(k+s)%4]);}}},act:function(){openNumWall();}});
+page(1,8,2,1,function(){return F('p7');});
+O(1,{id:'ghost',name:'유령 사서의 책상',x:5,y:7,solid:1,hb:110,draw:function(o,t){prism(5,7,1,1,34,'#5a3a1e','#4a2f18','#3a2410');var c=up(ctr(5,7),34);ctx.save();ctx.globalAlpha=.55+.15*Math.sin(t*2);ctx.fillStyle='#e6f0ff';ctx.beginPath();ctx.arc(c[0]+14,c[1]-46+Math.sin(t*1.5)*4,12,Math.PI,0);ctx.lineTo(c[0]+26,c[1]-20);ctx.lineTo(c[0]+20,c[1]-26);ctx.lineTo(c[0]+14,c[1]-20);ctx.lineTo(c[0]+8,c[1]-26);ctx.lineTo(c[0]+2,c[1]-20);ctx.closePath();ctx.fill();ctx.restore();CI(c[0]+10,c[1]-48,1.6,'#222');CI(c[0]+17,c[1]-48,1.6,'#222');},act:function(){openGhost();}});
+page(1,9,4,7,function(){return F('p8');});
+O(1,{id:'idgate',name:'항등식의 문',wall:'L',a:5.6,b:7.6,v0:0,v1:140,front:[[0,6],[0,7]],draw:function(o,t){var q=wallL(5.6,7.6,0,140);poly(q,F('p9')?'#120c20':'#6a4426','#e8c46a',2);if(!F('p9')){var m=iso(0,6.6);TX('□',m[0],m[1]-80,22,'#e8c46a');}},act:function(){if(F('p9')){go(2);return;}openIdGate();}});
+/* ---------- ROOM 3 : observatory ---------- */
+O(2,{id:'globe',name:'별자리 지구본',x:2,y:2,solid:1,hb:90,draw:function(o,t){var c=ctr(2,2);ctx.fillStyle='#b38b2e';ctx.fillRect(c[0]-2,c[1]-40,4,40);EL(c[0],c[1],14,7,'#b38b2e');var g=up(c,58);CI(g[0],g[1],20,'#1f3a6a','#9fc6ff',1.5);var a=S.spin*Math.PI/2;for(var k=0;k<5;k++){var x=g[0]+Math.sin(a+k*1.3)*14,y=g[1]-8+k*4;CI(x,y,1.6,'#fff');}},act:function(){if(found(10)){toast('지구본의 별자리가 가지런하다.');return;}S.spin++;save();tone(500+S.spin*100,.15,'sine');if(S.spin<4){toast('지구본을 한 번 돌렸다. ('+['북쪽 별자리가 보인다.','동쪽 별자리가 보인다.','남쪽 별자리가 보인다.'][S.spin-1]+')');return;}getProb(10,'네 번째로 돌리자 지구본이 딸깍 멈추며 두 쪽으로 열렸다. 안에 낱장이 들어 있다!');}});
+O(2,{id:'balance',name:'쌍둥이 저울',x:5,y:3,solid:1,hb:110,draw:function(o,t){var c=ctr(5,3);ctx.fillStyle='#e8c46a';ctx.fillRect(c[0]-2,c[1]-70,4,70);EL(c[0],c[1],16,8,'#b38b2e');var tl=F('p10')?0:Math.sin(t)*.05;ctx.save();ctx.translate(c[0],c[1]-70);ctx.rotate(tl);ctx.strokeStyle='#e8c46a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-30,0);ctx.lineTo(30,0);ctx.stroke();EL(-30,22,14,5,'#e8c46a');EL(30,22,14,5,'#e8c46a');ctx.restore();},act:function(){openBalance();}});
+O(2,{id:'drawers',name:'별지도 서랍장',wall:'R',a:5.5,b:8,v0:20,v1:110,front:[[6,0],[7,0]],draw:function(o){var q=wallR(5.5,8,20,110);poly(q,'#2a3a6a','#9fc6ff',1.5);for(var r=0;r<2;r++)for(var k=0;k<3;k++){var p0=iso(5.65+k*.8,0),p1=iso(6.3+k*.8,0);var v=30+r*40;poly([up(p0,v),up(p1,v),up(p1,v+32),up(p0,v+32)],'#3a4a7a','#9fc6ff');var m=iso(5.97+k*.8,0);TX(String(r*3+k+1),m[0],m[1]-v-16,12,'#e8f0ff');}},act:function(){openDrawers();}});
+page(2,11,6,1,function(){return F('p10d');});
+O(2,{id:'scope',name:'망원경',x:6,y:6,solid:1,hb:120,draw:function(o,t){var c=ctr(6,6);ctx.strokeStyle='#8a6a2a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(c[0],c[1]-40);ctx.lineTo(c[0]-14,c[1]);ctx.moveTo(c[0],c[1]-40);ctx.lineTo(c[0]+14,c[1]);ctx.moveTo(c[0],c[1]-40);ctx.lineTo(c[0],c[1]+6);ctx.stroke();ctx.save();ctx.translate(c[0],c[1]-46);ctx.rotate(-.6);poly([[-30,-7],[34,-10],[34,10],[-30,7]],'#b38b2e','#5a4010');ctx.restore();},act:function(){openLens();}});
+page(2,12,5,6,function(){return F('p11');});
+O(2,{id:'startable',name:'별지도 탁자',x:2,y:6,solid:1,hb:60,draw:function(o,t){prism(2,6,1,1,30,'#1f2a4f','#16203d','#121a33','#9fc6ff');var c=up(ctr(2,6),30);for(var k=0;k<5;k++)CI(c[0]-14+k*7,c[1]-3+((k*5)%7)-3,1.8,F('p12')?'#e8c46a':'#fff');},act:function(){openStars();}});
+page(2,13,3,6,function(){return F('p12');});
+O(2,{id:'astro',name:'아스트롤라베',x:8,y:3,solid:1,hb:100,draw:function(o,t){var c=ctr(8,3);ctx.fillStyle='#8a6a2a';ctx.fillRect(c[0]-2,c[1]-30,4,30);var g=up(c,56);[24,18,12].forEach(function(r,i){ctx.save();ctx.translate(g[0],g[1]);ctx.rotate((F('p13')?0:t*(i+1)*.3));EL(0,0,r,r,null,'#e8c46a',2);CI(r,0,2,'#fff');ctx.restore();});},act:function(){openAstro();}});
+page(2,14,7,3,function(){return F('p13');});
+O(2,{id:'crank',name:'돔 손잡이',x:1,y:8,solid:1,hb:70,draw:function(o,t){var c=ctr(1,8);prism(1.25,8.25,.5,.5,40,'#3a4a7a','#2a3a6a','#1f2a4f');var g=up(c,40);var a=(S.crank||0)/5*Math.PI*2;CI(g[0],g[1]-6,10,'#b38b2e');ctx.strokeStyle='#e8c46a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(g[0],g[1]-6);ctx.lineTo(g[0]+Math.cos(a)*16,g[1]-6+Math.sin(a)*8);ctx.stroke();},act:function(){if(F('p14')){go(3);return;}openCrank();}});
+/* ---------- ROOM 4 : summoning ---------- */
+O(3,{id:'mimic',name:'이빨 달린 상자',x:4,y:2,solid:1,hb:50,show:function(){return true;},draw:function(o,t){var op=F('mimic');prism(4.1,2.15,.8,.7,22,'#8a5a2e','#6a4426','#5a3a1e','#2a1608');var c=up(ctr(4,2),22);if(!op){for(var k=0;k<5;k++)poly([[c[0]-16+k*7,c[1]+2],[c[0]-12+k*7,c[1]+8],[c[0]-8+k*7,c[1]+2]],'#fff');CI(c[0]-6,c[1]-6,2.5,'#ff5a5a');CI(c[0]+6,c[1]-6,2.5,'#ff5a5a');}else poly([[c[0]-18,c[1]-2],[c[0]+18,c[1]-2],[c[0]+16,c[1]-22],[c[0]-16,c[1]-22]],'#6a4426','#2a1608');},
+ act:function(){if(F('mimic')){toast('입을 벌린 채 얌전해진 상자.');return;}var n=Object.keys(S.around).length;toast(n?'상자가 눈알을 굴리며 나를 따라본다. 지금까지 '+n+'방향에서 바라봤다.':'상자가 이빨을 딱딱 부딪친다! 손을 대면 물릴 것 같다. 녀석의 눈알이 내 움직임을 열심히 따라온다…');}});
+page(3,15,4,3,function(){return F('mimic');});
+O(3,{id:'sumpot',name:'소환의 솥',x:2,y:4,solid:1,hb:60,draw:function(o,t){var c=ctr(2,4);ctx.fillStyle='#1a1018';ctx.beginPath();ctx.ellipse(c[0],c[1]-14,24,20,0,0,Math.PI);ctx.fill();EL(c[0],c[1]-22,24,10,'#2a1a28','#e57a9b',2);EL(c[0],c[1]-22,20,7,F('p15')?'#e8c46a':'#7a2a4a');for(var i=0;i<4;i++){var p=(t*.8+i/4)%1;CI(c[0]-12+i*8,c[1]-26-p*24,1.8,'rgba(255,220,240,'+(1-p)+')');}},act:function(){openScoop();}});
+page(3,16,1,4,function(){return F('p15');});
+O(3,{id:'boxframe',name:'제물 상자 틀',x:6,y:2,solid:1,hb:80,draw:function(o,t){var h=F('p16')?60:24;prism(6.15,2.2,.6,.7,h,F('p16')?'#e8c46a':'rgba(232,196,106,.25)','rgba(180,140,60,.5)','rgba(150,110,40,.5)','#e8c46a');},act:function(){openBox();}});
+page(3,17,6,3,function(){return F('p16');});
+var MIR=[{x:1,y:1,t:'4x − 5'},{x:10,y:1,t:'−2x + 3'},{x:10,y:6,t:'4(x + 2)'},{x:1,y:7,t:'3x − 1'},{x:5,y:10,t:'2(2x + 1)'}];var MIR_FAKE=[1,3];
+MIR.forEach(function(m,i){O(3,{id:'mir'+i,name:'거울 「'+m.t+'」',x:m.x,y:m.y,solid:1,hb:110,draw:function(o,t){var c=ctr(m.x,m.y);var br=S.mirror[i];ctx.fillStyle='#5a3a1e';ctx.fillRect(c[0]-2,c[1]-10,4,10);poly([[c[0]-14,c[1]-10],[c[0]+14,c[1]-10],[c[0]+14,c[1]-74],[c[0]-14,c[1]-74]],br?'#2a1a2a':'#cfe6ff','#b38b2e',2);if(br){ctx.strokeStyle='#888';ctx.beginPath();ctx.moveTo(c[0]-10,c[1]-70);ctx.lineTo(c[0]+4,c[1]-40);ctx.lineTo(c[0]-6,c[1]-20);ctx.moveTo(c[0]+4,c[1]-40);ctx.lineTo(c[0]+12,c[1]-30);ctx.stroke();}else{ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(c[0]-10,c[1]-70,4,40);}plate(m.t,c[0],c[1]-88);},act:function(){openMirror(i);}});});
+page(3,18,3,3,function(){return F('p17');});
+var STN=[[5,5],[7,5],[8,6],[7,7],[5,7],[4,6]];
+STN.forEach(function(p,i){O(3,{id:'stn'+i,name:'소환석 a='+(i+1),x:p[0],y:p[1],solid:1,hb:60,draw:function(o,t){var c=ctr(p[0],p[1]);var on=S.stones[i]||F('p18');poly([[c[0]-9,c[1]],[c[0]+9,c[1]],[c[0]+7,c[1]-30],[c[0]-7,c[1]-30]],on?'#ffb3c9':'#6a4a5a','#2a1020');if(on){ctx.save();ctx.shadowColor='#e57a9b';ctx.shadowBlur=20;CI(c[0],c[1]-36,5,'#fff');ctx.restore();}TX('a='+(i+1),c[0],c[1]-16,12,'#fff','"DejaVu Serif",serif');},act:function(){if(F('p18')){toast('소환석이 붉게 타오른다.');return;}S.stones[i]=S.stones[i]?0:1;save();tone(S.stones[i]?880:330,.12,'triangle');toast('a='+(i+1)+' 소환석을 '+(S.stones[i]?'밝혔다.':'껐다.'));}});});
+O(3,{id:'altar',name:'소환진 제단',x:5,y:6,solid:1,hb:50,draw:function(o,t){var c=ctr(5,6);ctx.save();ctx.globalAlpha=.5+.3*Math.sin(t*2);EL(c[0],c[1],70,35,null,'#e57a9b',2);EL(c[0],c[1],50,25,null,'#e57a9b',1);ctx.restore();prism(5.15,6.15,.7,.7,20,'#5a2a40','#4a2034','#3a182a','#e57a9b');},act:function(){altarAct();}});
+page(3,19,5,4,function(){return F('p18');});
+O(3,{id:'portal',name:'귀환의 문',x:8,y:7,solid:1,hb:140,draw:function(o,t){var c=ctr(8,7);var on=found(19);ctx.save();ctx.translate(c[0],c[1]-60);EL(0,0,30,56,on?'rgba(127,224,196,.25)':'rgba(60,30,60,.7)',on?'#7fe0c4':'#c9879f',4);if(on){ctx.rotate(t);for(var k=0;k<6;k++){ctx.rotate(Math.PI/3);CI(18,0,2,'#fff');}}ctx.restore();},act:function(){openPortal();}});
+/* ===== relocation into larger rooms ===== */
+(function(){var MV=[{crystal:[6,1],cauldron:[4,4],circle:[7,7],rug:[2,7],trap:[2,7],page3:[2,7],cat:[9,9],page4:[9,9],barrel:[0,10],stairs:[10,0]},
+ {lectern:[5,5],pile:[2,8],page6:[1,3],basin:[8,6],page7:[7,6],ghost:[5,9],page9:[4,9]},
+ {balance:[6,4],page11:[7,1],scope:[8,8],page12:[7,8],startable:[2,7],page13:[3,7],astro:[10,4],page14:[9,4],crank:[1,10]},
+ {sumpot:[1,5],page16:[2,5],boxframe:[8,2],page17:[8,3],page18:[3,4],altar:[6,6],page19:[6,3],portal:[0,9]}];
+ var WM=[{shelf:1,frame:1},{idgate:2},{drawers:1},{}];
+ R.forEach(function(rm,ri){rm.objs.forEach(function(o){var m=MV[ri][o.id];if(m){if(!o.page){o._dx=m[0]-o.x;o._dy=m[1]-o.y;}o.x=m[0];o.y=m[1];}
+  var w=WM[ri][o.id];if(w&&o.wall){o.a+=w;o.b+=w;if(o.wall==='R'){o._dx=w;o._dy=0;o.front=o.front.map(function(f){return[f[0]+w,f[1]];});}else{o._dx=0;o._dy=w;o.front=o.front.map(function(f){return[f[0],f[1]+w];});}}});});})();
+/* ===== spread out for 13x13 rooms ===== */
+function SC(c){return Math.round(c*1.2);}
+(function(){R.forEach(function(rm){rm.start=[SC(rm.start[0]),SC(rm.start[1])];rm.objs.forEach(function(o){
+ if(o.wall){var cen=(o.a+o.b)/2,w=Math.round(cen*1.2-cen);if(!w)return;o.a+=w;o.b+=w;if(o.wall==='R'){o._dx=(o._dx||0)+w;o.front=o.front.map(function(f){return[f[0]+w,f[1]];});}else{o._dy=(o._dy||0)+w;o.front=o.front.map(function(f){return[f[0],f[1]+w];});}return;}
+ var nx=SC(o.x),ny=SC(o.y),usesO=/o\.x/.test(String(o.draw));
+ if(!o.page&&!usesO){o._dx=(o._dx||0)+nx-o.x;o._dy=(o._dy||0)+ny-o.y;}o.x=nx;o.y=ny;});});})();
+function objById(ri,id){return R[ri].objs.filter(function(o){return o.id===id;})[0];}
+(function(){var NP=[[7,5],[9,6],[9,8],[7,9],[5,8],[5,6]];STN.forEach(function(p,i){var o=objById(3,'stn'+i);o.x=NP[i][0];o.y=NP[i][1];o._dx=o.x-p[0];o._dy=o.y-p[1];});})();
+function drawO(o,t){if(o._dx||o._dy){ctx.save();ctx.translate(((o._dx||0)-(o._dy||0))*32,((o._dx||0)+(o._dy||0))*16);o.draw(o,t);ctx.restore();}else o.draw(o,t);}
+/* ===== movement ===== */
+var P={x:7,y:1,fx:7,fy:1,path:[],mv:null,pend:null,face:1};
+var keys={up:0,down:0,left:0,right:0};
+function solidAt(x,y){return objs().some(function(o){return !o.wall&&o.solid&&x>=o.x&&x<o.x+o.w&&y>=o.y&&y<o.y+o.d;});}
+function walk(x,y){return x>=0&&y>=0&&x<N&&y<N&&!solidAt(x,y);}
+function cheb(ax,ay,o){var dx=Math.max(o.x-ax,0,ax-(o.x+o.w-1)),dy=Math.max(o.y-ay,0,ay-(o.y+o.d-1));return Math.max(dx,dy);}
+function near(o){if(o.wall)return o.front.some(function(f){return Math.max(Math.abs(f[0]-P.x),Math.abs(f[1]-P.y))<=1;});return cheb(P.x,P.y,o)<=1;}
+function goalsFor(o){var g=[];for(var y=0;y<N;y++)for(var x=0;x<N;x++){if(!walk(x,y))continue;if(o.wall){if(o.front.some(function(f){return f[0]===x&&f[1]===y;}))g.push(x+','+y);}else if(cheb(x,y,o)<=(o.solid?1:0))g.push(x+','+y);}if(!g.length&&!o.wall)for(var y2=0;y2<N;y2++)for(var x2=0;x2<N;x2++)if(walk(x2,y2)&&cheb(x2,y2,o)<=1)g.push(x2+','+y2);return g;}
+function bfs(goals){var gs={};goals.forEach(function(k){gs[k]=1;});var st=P.x+','+P.y;if(gs[st])return[];var prev={},q=[[P.x,P.y]],seen={};seen[st]=1;
+ var D=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+ while(q.length){var c=q.shift();for(var i=0;i<8;i++){var nx=c[0]+D[i][0],ny=c[1]+D[i][1],k=nx+','+ny;if(seen[k]||!walk(nx,ny))continue;if(D[i][0]&&D[i][1]&&(!walk(c[0]+D[i][0],c[1])||!walk(c[0],c[1]+D[i][1])))continue;seen[k]=1;prev[k]=c;if(gs[k]){var path=[[nx,ny]],p=c;while(p[0]+','+p[1]!==st){path.unshift(p);p=prev[p[0]+','+p[1]];}return path;}q.push([nx,ny]);}}return null;}
+function busy(){return !!(P.mv||fading);}
+function stepTo(nx,ny){var dx=nx-P.x,dy=ny-P.y;if(dx-dy!==0)P.face=(dx-dy)>0?1:-1;P.mv={sx:P.x,sy:P.y,tx:nx,ty:ny,t:0,d:(dx&&dy)?.26:.19};P.x=nx;P.y=ny;}
+function arrive(){tone(140+Math.random()*30,.03,'square',.015);if(S.r===3&&!F('mimic')){var mm=objById(3,'mimic'),nb=[[mm.x-1,mm.y],[mm.x+1,mm.y],[mm.x,mm.y-1],[mm.x,mm.y+1]];nb.forEach(function(p,i){if(P.x===p[0]&&P.y===p[1])S.around[i]=1;});var n=Object.keys(S.around).length;if(n===4&&!F('mimic')){setF('mimic');chime();toast('상자 둘레를 한 바퀴 다 돌자, 눈알을 굴리던 상자가 어지러워 입을 쩍 벌렸다! 안에 낱장이 있다.');}}}
+/* ===== drawing ===== */
+var GT=0,hover=null,mouse=null;
+function drawRoom(t){var th=THEME[S.r];
+ // back walls
+ var a=iso(0,0),b=iso(N,0),c=iso(0,N);
+ poly([a,b,up(b,WH),up(a,WH)],th.w,'#000');poly([a,c,up(c,WH),up(a,WH)],th.w2,'#000');
+ ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1;for(var v=20;v<WH;v+=24){ctx.beginPath();ctx.moveTo(a[0],a[1]-v);ctx.lineTo(b[0],b[1]-v);ctx.stroke();ctx.beginPath();ctx.moveTo(a[0],a[1]-v);ctx.lineTo(c[0],c[1]-v);ctx.stroke();}
+ ctx.strokeStyle=th.trim;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(c[0],c[1]-WH);ctx.lineTo(a[0],a[1]-WH);ctx.lineTo(b[0],b[1]-WH);ctx.stroke();
+ // windows / decor per room
+ if(S.r===2){var w1=wallL(1,3,60,150);poly(w1,'#0a1030','#9fc6ff',2);for(var k=0;k<14;k++){var p=iso(0,1.1+(k*.137)%1.8);CI(p[0],p[1]-70-((k*37)%70),1.3,'#fff');}var w2=wallR(1,3.5,50,150);poly(w2,'#0a1030','#9fc6ff',2);CI(iso(2.3,0)[0],iso(2.3,0)[1]-110,12,'#fff6d0');}
+ if(S.r===0){var w=wallL(1.2,2.8,70,140);poly(w,'#1b2a50','#e8c46a',2);if(F('cat')){var m=iso(0,2);EL(m[0],m[1]-74,12,6,'#141018');CI(m[0]+6,m[1]-82,5,'#141018');}}
+ if(S.r===3){var cg=iso(0,4);for(var k2=0;k2<3;k2++){CI(cg[0],cg[1]-100+k2*12,2,'#e57a9b');}var w3=wallR(3,5,70,140);poly(w3,'#2a0a1a','#e57a9b',2);}
+ // floor
+ for(var y=0;y<N;y++)for(var x=0;x<N;x++){poly([iso(x,y),iso(x+1,y),iso(x+1,y+1),iso(x,y+1)],(x+y)%2?th.f1:th.f2,'rgba(0,0,0,.25)');}
+ // wall objects
+ objs().forEach(function(o){if(o.wall&&o.draw)drawO(o,t);});
+ // floor objects + player sorted
+ var list=objs().filter(function(o){return !o.wall;}).map(function(o){return{k:o.x+o.w-1+o.y+o.d-1+(o.page?.05:0),o:o};});
+ list.push({k:P.fx+P.fy+.02,pl:1});
+ list.sort(function(p,q){return p.k-q.k;});
+ list.forEach(function(it){if(it.pl)drawPlayer(t);else if(it.o.draw)drawO(it.o,t);});
+ // flying book (room 2)
+ if(S.r===1&&!found(5)){var rest=bookRest(t),c2=(function(){var l=objById(1,'lectern');return up(ctr(l.x,l.y),40);})();var bx,by;if(rest){bx=c2[0];by=c2[1]-8;}else{var a2=t*1.1;bx=OX+Math.cos(a2)*200;by=OY+182+Math.sin(a2)*80-90;}ctx.save();ctx.translate(bx,by);var fl=rest?0:Math.sin(t*14)*.6;poly([[0,0],[-16,-6+fl*8],[-16,6],[0,10]],'#a8322a','#2a1608');poly([[0,0],[16,-6+fl*8],[16,6],[0,10]],'#c84a3a','#2a1608');ctx.restore();}
+ // sparkles
+ for(var s=0;s<14;s++){var px=OX+Math.sin(s*12.9+t*.2)*260,py=OY+120+Math.cos(s*7.3+t*.15)*140,al=.3+.3*Math.sin(t*2+s);CI(px,py,1.4,'rgba(255,240,200,'+al+')');}
+}
+function drawPlayer(t){var c=iso(P.fx+.5,P.fy+.5),bob=P.mv?Math.abs(Math.sin(t*14))*2:Math.sin(t*2)*1;ctx.save();ctx.translate(c[0],c[1]);EL(0,0,11,5,'rgba(0,0,0,.35)');ctx.translate(0,-bob);
+ poly([[-10,0],[10,0],[7,-24],[-7,-24]],'#3d2a6b','#1a1028');CI(0,-29,7,'#f2d2b0');poly([[-11,-32],[11,-32],[2*P.face,-56]],'#4a33a0','#1a1028');CI(2*P.face,-56,2.5,'#e8c46a');CI(3*P.face,-29,1.3,'#222');
+ ctx.strokeStyle='#8a6a2a';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(11*P.face,-2);ctx.lineTo(13*P.face,-36);ctx.stroke();CI(13*P.face,-38,3.5,'#7fe0c4');
+ if(S.hold){var h=S.hold;if(h==='fish'){EL(-14*P.face,-16,8,3,'#9aa0b8','#555');}else if(h.indexOf('rune')===0){EL(-14*P.face,-16,8,5,'#6a6a80','#222');}}
+ ctx.restore();}
+function bboxOf(o){if(o.wall){var q=o.wall==='R'?wallR(o.a,o.b,o.v0,o.v1):wallL(o.a,o.b,o.v0,o.v1);return bboxPts(q);}var c=ctr(o.x,o.y,o.w,o.d),bw=(o.w+o.d)*32*.8,top=c[1]-(o.hb||40),bot=c[1]+(o.w+o.d)*7;return[c[0]-bw/2,top,bw,bot-top];}
+function render(t){ctx.fillStyle='#0b0818';ctx.fillRect(0,0,VW,VH);var g=ctx.createRadialGradient(OX,OY+150,40,OX,OY+150,520);g.addColorStop(0,'rgba(80,60,140,.35)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);
+ ctx.save();ctx.translate(WX,WY);ctx.scale(WS,WS);if(shakeT>0){shakeT-=1/60;ctx.translate(Math.sin(t*80)*shakeT*8,0);}drawRoom(t);
+ var nb=nearestObj(),hl=[];if(hover)hl.push([hover,1]);if(nb&&nb!==hover)hl.push([nb,0]);
+ hl.forEach(function(h){var b=bboxOf(h[0]);ctx.setLineDash([5,4]);ctx.strokeStyle=h[1]?'#fff':'#e8c46a';ctx.lineWidth=1.5;ctx.strokeRect(b[0],b[1],b[2],b[3]);ctx.setLineDash([]);var lab=h[0].name+(h[1]?'':'  [E]');ctx.font='14px "Nanum Myeongjo",serif';var w=ctx.measureText(lab).width+18,lx=Math.max(4,Math.min(VW-w-4,b[0]+b[2]/2-w/2)),ly=Math.max(4,b[1]-30);poly([[lx,ly],[lx+w,ly],[lx+w,ly+24],[lx,ly+24]],'rgba(18,13,36,.92)','#e8c46a',1);TX(lab,lx+w/2,ly+12,14,'#f6ecd2');});
+ if(mouse&&!hover){var tt=tileAt(mouse.x,mouse.y);if(tt&&walk(tt[0],tt[1]))poly([iso(tt[0],tt[1]),iso(tt[0]+1,tt[1]),iso(tt[0]+1,tt[1]+1),iso(tt[0],tt[1]+1)],'rgba(255,255,255,.08)','rgba(255,255,255,.35)');}
+ ctx.restore();}
+function tileAt(sx,sy){var dx=(sx-OX)/32,dy=(sy-OY)/16,x=Math.floor((dx+dy)/2),y=Math.floor((dy-dx)/2);if(x<0||y<0||x>=N||y>=N)return null;return[x,y];}
+function nearestObj(){var best=null,bd=1e9;objs().forEach(function(o){if(!near(o))return;var d=o.wall?.9:cheb(P.x,P.y,o)+(o.page?-.5:0);if(d<bd){bd=d;best=o;}});return best;}
+function objAtScreen(x,y){var list=objs().slice().sort(function(a,b){var ka=a.wall?-1:a.x+a.w+a.y+a.d,kb=b.wall?-1:b.x+b.w+b.y+b.d;return kb-ka;});
+ var pages=list.filter(function(o){return o.page;}).concat(list.filter(function(o){return !o.page;}));for(var i=0;i<pages.length;i++){var b=bboxOf(pages[i]);if(x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3])return pages[i];}return null;}
+function update(dt){if(P.mv){P.mv.t+=dt;var k=Math.min(1,P.mv.t/P.mv.d);P.fx=P.mv.sx+(P.mv.tx-P.mv.sx)*k;P.fy=P.mv.sy+(P.mv.ty-P.mv.sy)*k;if(k>=1){P.mv=null;arrive();if(!P.path.length&&P.pend){var o=P.pend;P.pend=null;if(near(o))o.act(o);else toast('손이 닿지 않는다.');}}}
+ else if(!fading&&!isOpen()&&!screensOn()){if(P.path.length){var n=P.path.shift();if(walk(n[0],n[1]))stepTo(n[0],n[1]);else{P.path=[];P.pend=null;}}
+  else{var dx=0,dy=0;if(keys.up){dx--;dy--;}if(keys.down){dx++;dy++;}if(keys.left){dx--;dy++;}if(keys.right){dx++;dy--;}dx=Math.sign(dx);dy=Math.sign(dy);if(dx||dy){P.pend=null;var tries=[[dx,dy],[dx,0],[0,dy]];for(var i=0;i<3;i++){var tx=P.x+tries[i][0],ty=P.y+tries[i][1];if((tries[i][0]||tries[i][1])&&walk(tx,ty)&&!(tries[i][0]&&tries[i][1]&&(!walk(P.x+tries[i][0],P.y)||!walk(P.x,P.y+tries[i][1])))){stepTo(tx,ty);break;}}}}}}
+var last=0;function frame(ts){var t=ts/1000,dt=Math.min(.05,t-(last||t));last=t;GT=t;update(dt);render(t);requestAnimationFrame(frame);}
+/* ===== modal ===== */
+var veil=$('veil'),cardEl=$('card');
+function hd(t){return '<div class="hd"><h2 id="cTitle">'+t+'</h2><button class="x" type="button" id="xBtn" aria-label="닫기">×</button></div>';}
+function openCard(h,wide){cardEl.className=wide?'':'narrow';cardEl.innerHTML=h;veil.hidden=false;keys.up=keys.down=keys.left=keys.right=0;P.path=[];var x=$('xBtn');if(x)x.onclick=closeCard;}
+function closeCard(){veil.hidden=true;cardEl.innerHTML='';renderUI();try{cv.focus({preventScroll:true});}catch(e){}}
+function isOpen(){return !veil.hidden;}
+function screensOn(){return !$('intro').hidden||!$('win').hidden;}
+veil.addEventListener('click',function(e){if(e.target===veil)closeCard();});
+function msg(t,good){var m=$('msg');if(!m)return;m.className='msg '+(good?'good':'bad');m.innerHTML=t;if(!good){cardEl.classList.remove('shake');void cardEl.offsetWidth;cardEl.classList.add('shake');}}
+function foot(main){return '<p class="msg" id="msg" role="status"></p><div class="row">'+(main||'')+'<button class="btn ghost" id="okBtn" type="button">닫기</button></div>';}
+function bindOk(){$('okBtn').onclick=closeCard;}
+function lead(t){return '<p class="lead">'+t+'</p>';}
+function needPage(k,t){if(found(k))return false;toast(t);return true;}
+function frc(a,b){return '<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>';}
+function mt(s){return '<span class="mth">'+s+'</span>';}
+function riddle(k){return NOTE[k].replace(/\n/g,'<br>')+'<span class="sig">— 대마법사 에녹</span>';}
+var GLY='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ';
+function showProb(k,ld){var dec=S.dec.indexOf(k)>=0;
+ openCard(hd('마법서 낱장 · 제 '+k+'장')+(ld?lead(ld):'')+'<div class="spread"><div class="pimg">'+prob(k)+'</div><div><div class="rid'+(dec?'':' locked')+'" id="rid">'+(dec?riddle(k):'<div><div class="glyph">'+Array.from({length:60},function(_,i){return GLY[(i*7+k*3)%GLY.length];}).join('')+'</div><p>오른쪽 면은 봉인된 룬 문자로 적혀 있다.</p><button class="btn" id="decBtn" type="button">✦ 해독 주문 외우기</button></div>')+'</div></div></div>'+foot(),true);bindOk();
+ if(!dec)$('decBtn').onclick=function(){S.dec.push(k);save();chime();var el=$('rid');el.className='rid';var full=NOTE[k],i=0;var iv=setInterval(function(){i+=4;var shown=full.slice(0,i),rest=Array.from({length:Math.min(30,full.length-i)},function(_,j){return GLY[(i+j)%GLY.length];}).join('');el.innerHTML=shown.replace(/\n/g,'<br>')+'<span style="color:#9a7ac8">'+rest+'</span>';if(i>=full.length){clearInterval(iv);el.innerHTML=riddle(k);}},28);};
+ if(F(SOLVED[k]))msg('이 낱장의 수수께끼는 이미 풀었다.',true);}
+function getProb(k,ld){var nw=!found(k);if(nw){S.probs.push(k);save();chime();}showProb(k,nw?(ld||'마법서 낱장을 찾았다! 왼쪽 문제를 풀고, 오른쪽 룬을 해독해 보자.'):'이미 챙긴 낱장이다.');renderUI();}
+var PROB={};
+(function(){
+var T=function(s){return s.replace(/\[\[(.+?)\|(.+?)\]\]/g,function(_,a,b){return frc(a,b);}).replace(/\{([a-z]+)\}/g,'<i>$1</i>');};
+var Q=function(s){return '<div class="q">'+s+'</div>';};
+var fig3='<svg viewBox="-14 0 314 190" class="pfig"><rect x="40" y="26" width="220" height="132" fill="#f3e6c4" stroke="#7a5230" stroke-width="2"/>'
+ +[0,1].map(function(r){return [0,1,2].map(function(c){return '<rect x="'+(40+c*(66+11))+'" y="'+(26+r*(60+12))+'" width="66" height="60" fill="#3f7fd1"/>';}).join('');}).join('')
+ +'<text x="150" y="18" text-anchor="middle" font-size="14" font-style="italic">x cm</text><text x="32" y="96" text-anchor="end" font-size="13">11 cm</text><text x="150" y="176" text-anchor="middle" font-size="12" fill="#7a3a2a">칸 사이 간격 1 cm</text></svg>';
+var fig16='<svg viewBox="-16 0 276 170" class="pfig"><path d="M50 60l40 -26h110l-40 26z" fill="#d9c79a" stroke="#5a3a1e" stroke-width="2"/><rect x="50" y="60" width="110" height="80" fill="#e8d6aa" stroke="#5a3a1e" stroke-width="2"/><path d="M160 60l40 -26v80l-40 26z" fill="#cdb98a" stroke="#5a3a1e" stroke-width="2"/>'
+ +'<text x="105" y="158" text-anchor="middle" font-size="13">4 cm</text><text x="215" y="140" font-size="13">4 cm</text><text x="42" y="104" text-anchor="end" font-size="13" font-style="italic">h cm</text></svg>';
+PROB[1]=T('한 봉지에 {x}원인 젤리와 한 봉지에 {y}원인 사탕이 있다. 물음에 답하시오.'+Q('(1) 젤리 3봉지와 사탕 2봉지를 살 때의 금액을 문자를 사용한 식으로 나타내시오.')+Q('(2) 5000원을 내고 (1)과 같이 샀을 때, 거스름돈을 문자를 사용한 식으로 나타내시오.'));
+PROB[2]=T('다음 중 곱셈 기호 ×와 나눗셈 기호 ÷를 생략하여 나타낸 것으로 <u>옳지 않은</u> 것은?'+Q('① {a}×{b}×(−2) = −2{a}{b}')+Q('② {x}×{x}×{y} = {x}²{y}')+Q('③ ({a}−{b})÷5 = [[{a}−{b}|5]]')+Q('④ {a}÷{b}×{c} = [[{a}|{b}{c}]]')+Q('⑤ {x}×(−1) = −{x}'));
+PROB[3]=T('아래 그림은 가로의 길이가 {x} cm, 세로의 길이가 11 cm인 직사각형 모양의 판 위에, 크기가 같은 직사각형 6개를 칸 사이의 간격이 모두 1 cm가 되도록 붙인 것이다.')+fig3+T(Q('(1) 색칠한 부분의 넓이를 {x}를 사용한 식으로 나타내시오.')+Q('(2) 색칠한 부분의 넓이가 60 cm²일 때, {x}의 값을 구하시오.'));
+PROB[4]=T('{x}=−2, {y}=3일 때, 다음 중 식의 값이 가장 큰 것은?'+Q('① {x}²+{y}　② 3{x}−{y}　③ {x}{y}')+Q('④ [[{y}|{x}]]　⑤ 2{x}+3{y}'));
+PROB[5]=T('일차식 3{x}−2{y}+5−{x}+4{y}−7에 대하여 물음에 답하시오.'+Q('(1) 동류항을 모두 찾아 쓰시오.')+Q('(2) 간단히 하시오.'));
+PROB[6]=T('다음 물음에 답하시오.'+Q('(1) (8{x}−24)÷(−4)를 계산하시오.')+Q('(2) (1)의 결과에서 {x}의 계수와 상수항의 합을 구하시오.'));
+PROB[7]=T('다음 식을 계산하시오.'+'<div class="q" style="font-size:19px;text-align:center">[[{x}+1|2]] − [[{x}+7|4]]</div>');
+PROB[8]=T('어떤 다항식에서 2{x}−3을 뺐더니 −{x}+5가 되었다. 물음에 답하시오.'+Q('(1) 어떤 다항식을 구하시오.')+Q('(2) 어떤 다항식에 2{x}−3을 더한 식을 구하시오.'));
+PROB[9]=T('등식 4({x}+2)−5 = 3{x}+□가 {x}에 대한 항등식이 되도록 □에 알맞은 식은?'+Q('① {x}+3　② {x}−3　③ 3')+Q('④ 4{x}+3　⑤ 3−{x}'));
+PROB[10]=T('{a}={b}일 때, 다음 중 옳은 것을 모두 고르시오. (단, {c}는 어떤 수이다.)'+Q('① {a}+4 = {b}−4')+Q('② 2{a}−1 = 2{b}−1')+Q('③ [[{a}|{c}]] = [[{b}|{c}]]')+Q('④ {a}−5 = {b}+5')+Q('⑤ {a}{c} = {b}{c}'));
+PROB[11]=T('등식 4{x}+3=19에서 좌변의 3을 우변으로 이항하려고 한다. 물음에 답하시오.'+Q('(1) 이항한 식을 쓰시오.')+Q('(2) (1)의 식은 등식의 어떤 성질을 이용한 것인지 말하시오.'));
+PROB[12]=T('다음 중 해가 {x}=−2인 방정식은?'+Q('① 3{x}−2 = {x}+6')+Q('② 5−{x} = 7')+Q('③ 2({x}+1) = 2')+Q('④ [[{x}−1|2]] = 3')+Q('⑤ 4{x}+9 = 2{x}−1'));
+PROB[13]=T('방정식 2{x}−1 = {x}+4와 해가 같은 것은?'+Q('① 2{x}+1 = 3{x}+4')+Q('② {x}−5 = 7−{x}')+Q('③ 3({x}−1) = 2{x}+2')+Q('④ [[{x}+1|2]] = 4')+Q('⑤ 4{x}−3 = {x}'));
+PROB[14]=T('일차방정식 0.7{x}−0.3 = [[2{x}+5|10]]를 푸시오.');
+PROB[15]=T('{x}에 대한 두 일차방정식 2{x}−7 = {x}−4, {a}{x}−7 = {x}+{a}의 해가 서로 같을 때, 상수 {a}의 값을 구하시오.');
+PROB[16]=T('아래 그림과 같이 밑면이 한 변의 길이가 4 cm인 정사각형이고 높이가 {h} cm인 직육면체의 겉넓이가 112 cm²일 때, {h}의 값을 구하시오.')+fig16;
+PROB[17]=T('{x}의 계수가 4인 일차식에 {x}=3을 대입한 값을 {m}, {x}=−1을 대입한 값을 {n}이라 할 때, {m}−{n}의 값을 구하시오.');
+PROB[18]=T('자연수 {a}에 대하여 {x}에 대한 방정식 {a}{x}−2 = 4의 해가 자연수가 되도록 하는 6 이하의 {a}의 값을 모두 구하고, 그 합을 구하시오.');
+PROB[19]=T('동생이 집에서 출발하여 분속 50 m로 걸어간 지 10분 후에, 형이 같은 길을 분속 70 m로 뒤따라갔다. 형이 출발한 지 {x}분 후에 동생을 만난다고 할 때, 물음에 답하시오.'+Q('(1) {x}에 대한 일차방정식을 세우시오.')+Q('(2) 형이 동생을 만나는 것은 형이 출발한 지 몇 분 후이고, 집에서 몇 m 떨어진 곳인지 구하시오.'));
+})();
+function prob(k){return '<div class="ptxt"><b class="pn">문제 '+k+'</b>'+PROB[k]+'</div>';}
+
+/* generic choose-one */
+function chooseOne(title,ld,opts,correct,onOk,okMsg,badMsg,btnTxt){var sel=-1;function draw(){openCard(hd(title)+lead(ld)+'<div class="wg"><div class="row">'+opts.map(function(o,i){return '<button class="opt'+(sel===i?' on':'')+'" data-i="'+i+'" type="button">'+o+'</button>';}).join('')+'</div></div>'+foot('<button class="btn" id="goBtn" type="button">'+(btnTxt||'고르기')+'</button>'));bindOk();
+ cardEl.querySelectorAll('[data-i]').forEach(function(b){b.onclick=function(){sel=+b.dataset.i;tone(600,.05,'square',.04);draw();};});
+ $('goBtn').onclick=function(){if(sel<0){msg('먼저 하나를 고르자.');return;}if(sel===correct){onOk();msg(okMsg,true);}else{msg(typeof badMsg==='function'?badMsg(sel):badMsg);leak(false);}};}draw();}
+/* ===== ROOM 1 puzzles ===== */
+function openBottles(){if(F('s1')){toast('선반의 약병 하나가 비어 있다. 첫 번째 봉인은 풀렸다.');return;}
+ if(!found(1)){toast('식이 적힌 약병이 여섯 개 놓여 있다. 무엇을 골라야 할지 아직 모르겠다.');return;}
+ var X=function(t){return t.replace(/x/g,mt('x')).replace(/y/g,mt('y'));};var o=['5000 − 3x − 2y','5000 + 3x + 2y','3x + 2y − 5000','5000 − 3x + 2y','5000 − 5xy','5000 − 6xy'].map(X);
+ chooseOne('약병 선반','약병마다 식이 적힌 이름표가 붙어 있다. 솥에 부을 약병 하나를 고르자.',o,0,function(){setF('s1');tada();},'약병을 붓자 솥이 금빛으로 끓어오른다! 첫 번째 봉인이 풀렸다.',function(s){return s===2?'그건 부호가 거꾸로다. 낸 돈에서 쓴 돈을 빼야 거스름돈이다.':'솥이 검게 끓어오르다 가라앉았다. 다른 약병이다.';},'솥에 붓기');}
+function circleAct(){if(F('s2')){toast('마법진 위에 룬 돌이 빛나고 있다. 두 번째 봉인이 풀렸다.');return;}
+ if(!S.hold||S.hold.indexOf('rune')!==0){toast('바닥에 새겨진 마법진. 무언가를 올려놓을 자리가 가운데 있다.');return;}
+ var i=+S.hold.slice(4);S.hold=null;save();renderUI();
+ if(!found(2)){toast('룬 돌을 올렸지만 아무 일도 없다. 돌은 제자리로 굴러갔다.');return;}
+ if(i===0){setF('s2');tada();toast('룬 돌이 마법진 한가운데 딱 들어맞으며 빛을 뿜는다! 두 번째 봉인이 풀렸다.');}else leak('파직! 마법진이 룬 돌을 튕겨 냈다. 돌은 원래 자리로 굴러갔다.');}
+function openFrame(){if(F('s3')){toast('두루마리가 알맞게 펼쳐져 있다. 세 번째 봉인이 풀렸다.');return;}
+ if(!found(3)){toast('글자 칸 6개가 그려진 표어 두루마리 틀이다. 가로 길이를 늘이고 줄일 수 있다.');return;}
+ var v=S.fw||5;
+ function svg(){var W=v*18,s='<svg viewBox="0 0 420 300"><rect width="420" height="300" fill="#fffaf0"/>';var x0=(420-W)/2,y0=30,H=11*18;s+='<rect x="'+x0+'" y="'+y0+'" width="'+W+'" height="'+H+'" fill="#f3e6c4" stroke="#7a5230" stroke-width="2"/>';var cw=(W-2*18)/3,ch=5*18;if(cw>0)for(var r=0;r<2;r++)for(var c=0;c<3;c++)s+='<rect x="'+(x0+c*(cw+18))+'" y="'+(y0+r*(ch+18))+'" width="'+cw+'" height="'+ch+'" fill="#3f7fd1"/>';
+  s+='<text x="210" y="22" text-anchor="middle" font-size="15">가로 '+v+' cm</text><text x="'+(x0-8)+'" y="'+(y0+H/2)+'" text-anchor="end" font-size="14">11 cm</text></svg>';return s;}
+ openCard(hd('표어 두루마리 틀')+lead('손잡이를 돌려 두루마리의 가로를 1 cm씩 늘이거나 줄인다. 칸 사이 간격은 늘 1 cm이다.')+'<div class="wg" style="max-width:420px;margin:0 auto">'+svg()+'</div><div class="row"><button class="btn ghost" id="m1" type="button">− 1 cm</button><button class="btn ghost" id="p1" type="button">+ 1 cm</button></div>'+foot('<button class="btn" id="goBtn" type="button">두루마리 고정</button>'));bindOk();
+ $('m1').onclick=function(){if(v>4){v--;S.fw=v;save();openFrame();}};$('p1').onclick=function(){if(v<20){v++;S.fw=v;save();openFrame();}};
+ $('goBtn').onclick=function(){if(v===8){setF('s3');tada();msg('두루마리가 반짝이며 굳었다! 세 번째 봉인이 풀렸다.',true);}else{msg('두루마리가 휘리릭 말려 버렸다. 색칠한 넓이가 60 cm²가 아니다.');leak(false);}};}
+function candleAct(i){if(F('s4')){toast('촛불 다섯 개가 고요히 타오른다.');return;}if(!found(4)){toast('식이 적힌 촛대다. 아직 불을 붙일 까닭을 모르겠다.');return;}
+ if(S.lit.indexOf(i)>=0){toast('이미 켜진 촛대다.');return;}S.lit.push(i);var n=S.lit.length;tone(600+n*80,.15,'triangle');
+ if(S.lit[n-1]!==CAND_ORDER[n-1]){S.lit=[];save();leak('휘이잉— 창문 틈 바람에 촛불이 모두 꺼졌다. 순서가 틀렸다.');return;}
+ save();if(n===5){setF('s4');tada();toast('다섯 촛불이 차례로 타오르자 네 번째 봉인이 풀렸다!');}else toast('촛불 하나가 타오른다. ('+n+'/5)');}
+function stairs1(){if(F('open1')){go(1);return;}var s=[F('s1'),F('s2'),F('s3'),F('s4')];if(s.every(Boolean)){setF('open1');tada();toast('네 봉인이 모두 풀렸다! 나선 계단의 문이 열렸다. 한 번 더 살피면 올라간다.');return;}
+ openCard(hd('봉인된 나선 계단')+lead('계단 입구에 금빛 봉인 네 개가 걸려 있다. 봉인마다 실험실의 도구와 이어져 있다.')+'<div class="wg"><div class="row">'+['약병과 솥','룬 마법진','표어 두루마리','다섯 촛대'].map(function(n,i){return '<span class="opt'+(s[i]?' ok':'')+'">'+(s[i]?'✦ 풀림':'✧ 잠김')+' · '+n+'</span>';}).join('')+'</div></div>'+foot());bindOk();}
+/* ===== ROOM 2 puzzles ===== */
+var TERMS=['3x','−2y','5','−x','4y','−7'],TT=[1,2,0,1,2,0];
+function openBooks(){if(needPage(5,'바닥에 쏟아진 책 여섯 권. 표지마다 항이 하나씩 적혀 있다.'))return;
+ var pl=S.bk||(S.bk=[-1,-1,-1,-1,-1,-1]),sel=-1;
+ function draw(){var h=hd('세 칸 책장')+lead('책을 누르고, 꽂을 칸을 누르자. 칸에 꽂힌 책을 누르면 다시 꺼낸다.')+'<div class="wg"><div style="margin-bottom:8px">'+TERMS.map(function(t,i){return pl[i]<0?'<span class="bk'+(sel===i?' on':'')+'" data-b="'+i+'" role="button" tabindex="0">'+t+'</span> ':'';}).join('')+'</div><div class="shelf3">'+[0,1,2].map(function(s){return '<div class="sh" data-s="'+s+'">'+TERMS.map(function(t,i){return pl[i]===s?'<span class="bk" data-o="'+i+'">'+t+'</span>':'';}).join('')+'</div>';}).join('')+'</div></div>'+foot('<button class="btn" id="goBtn" type="button">책장 닫기</button>');
+  openCard(h);bindOk();
+  cardEl.querySelectorAll('[data-b]').forEach(function(e){e.onclick=function(ev){ev.stopPropagation();sel=+e.dataset.b;draw();};});
+  cardEl.querySelectorAll('[data-o]').forEach(function(e){e.onclick=function(ev){ev.stopPropagation();pl[+e.dataset.o]=-1;save();draw();};});
+  cardEl.querySelectorAll('[data-s]').forEach(function(e){e.onclick=function(){if(sel<0)return;pl[sel]=+e.dataset.s;sel=-1;tone(500,.05,'square',.04);save();draw();};});
+  $('goBtn').onclick=function(){if(pl.indexOf(-1)>=0){msg('아직 꽂지 않은 책이 있다.');return;}var ok=true,used={};[0,1,2].forEach(function(s){var ty={};pl.forEach(function(p,i){if(p===s)ty[TT[i]]=1;});var k=Object.keys(ty);if(k.length!==1)ok=false;else used[k[0]]=(used[k[0]]||0)+1;});if(ok&&Object.keys(used).length!==3)ok=false;
+   if(ok){setF('p5');tada();msg('책장이 딸깍 잠기며 맨 위 칸에서 낱장 하나가 팔랑 떨어졌다!',true);}else{msg('책들이 투덜대며 튀어나왔다. 동류항이 아닌 책이 한 칸에 섞였다.');leak(false);}};}
+ draw();}
+function basinAct(){if(F('p6')){toast('대야에 보랏빛 물약이 완성되어 있다.');return;}if(needPage(6,'반짝이는 은빛 대야. 바닥에 "은빛 이슬을 부으시오"라고 적혀 있다.'))return;
+ var n=S.orbs.reduce(function(a,b){return a+b;},0),val=-2*n+6;
+ if(val===0){setF('p6');tada();toast('빛구슬 '+n+'개의 빛이 대야에 비치자, 이슬 한 방울 없이도 물약이 보랏빛으로 완성되었다! 대야 옆에 낱장이 떠올랐다.');}
+ else leak('대야가 "은빛 이슬 '+val+'방울이 필요하다"고 웅얼거린다. 이슬은 한 방울도 없다…');}
+function openNumWall(){if(F('p7')){toast('13번 책이 빠진 자리가 비어 있다.');return;}if(needPage(7,'1번부터 30번까지 번호가 붙은 책장이다.'))return;
+ var cols=['#2f5f9a','#7a3a6a','#b38b2e','#1f7a5a','#a8322a','#3d2a6b'];
+ openCard(hd('번호 책장')+lead('뽑을 책 한 권을 누르자. 틀린 책을 뽑으면 책이 물어뜯는다.')+'<div class="wg"><div class="spines">'+Array.from({length:30},function(_,i){return '<div class="spine" data-n="'+(i+1)+'" role="button" tabindex="0" style="background:'+cols[i%6]+'">'+(i+1)+'</div>';}).join('')+'</div></div>'+foot());bindOk();
+ cardEl.querySelectorAll('[data-n]').forEach(function(e){e.onclick=function(){var n=+e.dataset.n;if(n===13){setF('p7');tada();msg('13번 책을 뽑자 책장 안쪽에서 낱장이 미끄러져 나왔다!',true);}else{msg(n+'번 책이 으르렁거리며 손가락을 물었다! 이 책이 아니다.');leak(false);}};});}
+function openGhost(){if(F('p8')){toast('유령 사서가 고개를 끄덕이며 빙그레 웃는다.');return;}if(needPage(8,'유령 사서가 계산을 하다 말고 한숨을 쉰다. "또 틀렸어…" 책상에 식이 새겨진 판 여섯 개가 있다.'))return;
+ chooseOne('유령 사서의 책상','"내가 원래 하려던 계산의 결과가 어느 판이지?" 유령이 묻는다. 손을 얹을 판을 고르자.',['3x − 1','x + 2','−x + 5','3x + 1','−3x + 8','x − 1'].map(function(t){return t.replace(/x/g,mt('x'));}),0,function(){setF('p8');tada();},'"맞아, 이거였어!" 유령이 기뻐하며 서랍에서 낱장을 꺼내 주었다.',function(s){return s===1?'"그건 어떤 다항식 그 자체잖아. 거기에 2x−3을 더해야지."':'"아니야, 그 판이 아니야…" 유령이 서글프게 고개를 젓는다.';},'손 얹기');}
+function openIdGate(){if(needPage(9,'커다란 문에 4(x+2)−5 = 3x+□ 가 새겨져 있다. □ 자리가 비어 있다.'))return;
+ var opts=['x + 3','x − 3','3','4x + 3','3 − x'],fn=[function(x){return x+3;},function(x){return x-3;},function(){return 3;},function(x){return 4*x+3;},function(x){return 3-x;}];var sel=S.ig==null?-1:S.ig,xv=0;
+ function draw(){var L=4*(xv+2)-5,Rv=sel<0?null:3*xv+fn[sel](xv);
+  openCard(hd('항등식의 문')+lead('□에 끼울 식 돌을 고르고, 다이얼로 x를 바꿔 양쪽 값을 비교해 보자.')+'<div class="wg"><div class="row">'+opts.map(function(o,i){return '<button class="opt'+(sel===i?' on':'')+'" data-i="'+i+'" type="button">'+o.replace(/x/g,mt('x'))+'</button>';}).join('')+'</div>'+
+   '<div style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:12px;text-align:center;font-size:18px"><div class="wg" style="margin:0">4('+mt('x')+'+2)−5<br><b style="font-size:26px">'+L+'</b></div><b style="font-size:26px">'+(Rv===null?'?':(L===Rv?'=':'≠'))+'</b><div class="wg" style="margin:0">3'+mt('x')+' + '+(sel<0?'□':opts[sel].replace(/x/g,mt('x')))+'<br><b style="font-size:26px">'+(Rv===null?'?':Rv)+'</b></div></div>'+
+   '<div class="row" style="margin-top:8px"><button class="btn ghost" id="xm" type="button">◀</button><span style="font-size:18px">'+mt('x')+' = <b>'+xv+'</b></span><button class="btn ghost" id="xp" type="button">▶</button></div></div>'+foot('<button class="btn" id="goBtn" type="button">문 밀기</button>'));bindOk();
+  cardEl.querySelectorAll('[data-i]').forEach(function(b){b.onclick=function(){sel=+b.dataset.i;S.ig=sel;save();tone(600,.05,'square',.04);draw();};});
+  $('xm').onclick=function(){if(xv>-5){xv--;draw();}};$('xp').onclick=function(){if(xv<5){xv++;draw();}};
+  $('goBtn').onclick=function(){if(sel<0){msg('□에 끼울 식 돌을 먼저 고르자.');return;}if(sel===0){setF('p9');tada();closeCard();toast('어떤 x에서도 양쪽이 같아지자, 항등식의 문이 스르르 열렸다! 문을 살피면 3층으로 올라간다.');}else{msg('문이 꿈쩍도 하지 않는다. 어떤 x에서는 양쪽 값이 다르다.');leak(false);}};}
+ draw();}
+/* ===== ROOM 3 puzzles ===== */
+function openBalance(){if(F('p10')){toast('저울 오른쪽 접시에 5가 남아 있다.');return;}if(needPage(10,'커다란 쌍둥이 저울이 수평을 이루고 있다. 왼쪽에 "3x−4", 오른쪽에 "11"이 올라 있다.'))return;
+ var st={a:3,b:-4,c:11},hist=[];
+ var SP=[['양쪽에 4를 더한다',function(s){s.b+=4;s.c+=4;}],['양쪽에서 4를 뺀다',function(s){s.b-=4;s.c-=4;}],['양쪽을 3으로 나눈다',function(s){if(s.b%3||s.c%3||s.a%3)return 'frac';s.a/=3;s.b/=3;s.c/=3;}],['양쪽에 3을 곱한다',function(s){s.a*=3;s.b*=3;s.c*=3;}],['왼쪽에만 4를 더한다',function(s){return 'one';}],['오른쪽만 3으로 나눈다',function(s){return 'one';}]];
+ function lhsT(){var t=(st.a===1?'':st.a)+'<tspan font-style="italic">x</tspan>';if(st.b>0)t+=' + '+st.b;else if(st.b<0)t+=' − '+(-st.b);return t;}
+ function lhs(){var t=(st.a===1?'':st.a)+'x';if(st.b>0)t+=' + '+st.b;else if(st.b<0)t+=' − '+(-st.b);return t.replace(/x/,mt('x'));}
+ function draw(){openCard(hd('쌍둥이 저울')+lead('주문을 하나씩 걸어 저울을 다룬다. 저울은 "양쪽에 똑같이"만 견딘다.')+
+  '<div class="wg"><svg viewBox="0 0 420 170"><rect width="420" height="170" fill="#16203d"/><line x1="210" y1="30" x2="210" y2="150" stroke="#e8c46a" stroke-width="4"/><line x1="90" y1="40" x2="330" y2="40" stroke="#e8c46a" stroke-width="4"/><line x1="90" y1="40" x2="90" y2="90" stroke="#e8c46a"/><line x1="330" y1="40" x2="330" y2="90" stroke="#e8c46a"/><ellipse cx="90" cy="96" rx="70" ry="10" fill="#e8c46a"/><ellipse cx="330" cy="96" rx="70" ry="10" fill="#e8c46a"/><rect x="180" y="150" width="60" height="10" fill="#b38b2e"/><text x="90" y="84" text-anchor="middle" font-size="24" fill="#fff" font-family="DejaVu Serif,serif">'+lhsT()+'</text><text x="330" y="84" text-anchor="middle" font-size="24" fill="#fff" font-family="DejaVu Serif,serif">'+st.c+'</text></svg>'+
+  '<div class="row">'+SP.map(function(s,i){return '<button class="opt" data-i="'+i+'" type="button" style="font-family:\'Nanum Myeongjo\'">'+s[0]+'</button>';}).join('')+'</div></div>'+foot('<button class="btn ghost" id="rs" type="button">처음 상태로</button>'));bindOk();
+  cardEl.querySelectorAll('[data-i]').forEach(function(b){b.onclick=function(){var r=SP[+b.dataset.i][1](st);if(r==='one'){st={a:3,b:-4,c:11};msg('쿵! 한쪽에만 주문을 걸자 저울이 기울어 엎어졌다. 처음 상태로 돌아갔다.');leak(false);draw2();return;}if(r==='frac'){msg('지금은 3으로 똑 나누어떨어지지 않는다. 다른 주문부터!');return;}tone(700,.08,'triangle');
+   if(st.a===1&&st.b===0){setF('p10');draw();msg('왼쪽 접시에 '+mt('x')+' 하나만 남았다! 오른쪽 접시의 무게는 '+st.c+'. 별지도 서랍장을 살펴보자.',true);return;}draw();};});
+  $('rs').onclick=function(){st={a:3,b:-4,c:11};draw();};}
+ function draw2(){var m=$('msg').innerHTML;draw();msg(m);}
+ draw();}
+function openDrawers(){if(F('p10d')){toast('5번 서랍이 열려 있다.');return;}if(!F('p10')){toast('번호가 붙은 서랍 여섯 개. 모두 잠겨 있다.');return;}
+ chooseOne('별지도 서랍장','열 서랍 하나를 고르자.',['1','2','3','4','5','6'],4,function(){setF('p10d');tada();},'5번 서랍이 덜컥 열리며 낱장 하나가 나왔다!','서랍이 꽉 잠겨 있다. 저울 오른쪽에 남은 무게를 다시 보자.','열기');}
+function openLens(){if(F('p11')){toast('망원경 초점이 또렷하다.');return;}if(needPage(11,'커다란 놋쇠 망원경. 렌즈를 끼우는 홈이 여러 개 비어 있다.'))return;
+ var L=['4x = 19 − 3','4x + 3 − 3 = 19 − 3','4x = 16','4x = 19 + 3','4x + 3 + 3 = 19 + 3','4x = 22'],on=S.ln||[0,0,0,0,0,0];
+ function draw(){openCard(hd('망원경 렌즈')+lead('끼울 렌즈를 모두 누르자. 다시 누르면 뺀다.')+'<div class="wg"><div class="row">'+L.map(function(t,i){return '<button class="opt'+(on[i]?' on':'')+'" data-i="'+i+'" type="button">◎ '+t.replace(/x/g,mt('x'))+'</button>';}).join('')+'</div></div>'+foot('<button class="btn" id="goBtn" type="button">들여다보기</button>'));bindOk();
+  cardEl.querySelectorAll('[data-i]').forEach(function(b){b.onclick=function(){var i=+b.dataset.i;on[i]=on[i]?0:1;S.ln=on;save();draw();};});
+  $('goBtn').onclick=function(){if(on.join()==='1,1,1,0,0,0'){setF('p11');tada();msg('초점이 또렷하게 맞자 렌즈 너머 별빛이 쏟아져 내려와 망원경 앞에 낱장이 내려앉았다!',true);}else{var miss=[0,1,2].some(function(i){return !on[i];}),bad=[3,4,5].some(function(i){return on[i];});msg(bad?'별이 흐릿하게 번진다. 이항과 다른 결과의 렌즈가 끼어 있다.':'아직 초점이 덜 맞았다. 같은 결과를 담은 렌즈가 더 있다.');leak(false);}};}
+ draw();}
+var STARS=[{x:300,y:60,t:'3x − 2 = x + 6'},{x:200,y:140,t:'5 − x = 7'},{x:290,y:200,t:'2(x + 1) = 2'},{x:110,y:90,t:'(x − 1)/2 = 3'},{x:60,y:200,t:'4x + 9 = 2x − 1'}];var STAR_ORDER=[4,1,2,0,3];
+function openStars(){if(F('p12')){toast('탁자 위 별자리가 금빛으로 이어져 있다.');return;}if(needPage(12,'별지도 탁자 위에 별 다섯 개가 박혀 있다. 별을 실로 이을 수 있다.'))return;
+ var seq=[];
+ function draw(){var s='<svg viewBox="0 0 380 260"><rect width="380" height="260" rx="10" fill="#0e1430"/>';for(var i=1;i<seq.length;i++){var a=STARS[seq[i-1]],b=STARS[seq[i]];s+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#e8c46a" stroke-width="2.5"/>';}
+  STARS.forEach(function(st,i){var on=seq.indexOf(i)>=0;s+='<g class="star" data-i="'+i+'" style="cursor:pointer"><circle cx="'+st.x+'" cy="'+st.y+'" r="16" fill="transparent"/><path d="M'+st.x+' '+(st.y-10)+'l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="'+(on?'#e8c46a':'#fff')+'"/><text x="'+st.x+'" y="'+(st.y+24)+'" text-anchor="middle" font-size="12" fill="#cfe0ff" font-style="italic">'+'①②③④⑤'[i]+' '+st.t+'</text></g>';});
+  openCard(hd('별지도 탁자')+lead('별을 차례로 눌러 잇는다. 처음부터 다시 하려면 "실 풀기".')+'<div class="wg" style="max-width:460px;margin:0 auto">'+s+'</svg></div>'+foot('<button class="btn ghost" id="rs" type="button">실 풀기</button>'));bindOk();
+  cardEl.querySelectorAll('.star').forEach(function(g){g.onclick=function(){var i=+g.dataset.i;if(seq.indexOf(i)>=0)return;seq.push(i);tone(900+seq.length*60,.1,'sine');var n=seq.length;
+   if(seq[n-1]!==STAR_ORDER[n-1]){var m='실이 툭 끊어졌다. 순서가 틀렸다.';seq=[];draw();msg(m);leak(false);return;}
+   if(n===5){setF('p12');draw();tada();msg('별자리가 완성되자 천장 창이 열리고 별빛 속에서 낱장 하나가 탁자 위로 내려왔다!',true);return;}draw();};});
+  $('rs').onclick=function(){seq=[];draw();};}
+ draw();}
+function openAstro(){if(F('p13')){toast('아스트롤라베 바늘이 5에 멈춰 있다.');return;}if(needPage(13,'세 겹 고리가 돌아가는 아스트롤라베. 바늘에 눈금이 새겨져 있다.'))return;
+ var v=S.av||0;
+ function draw(){var r1=2*v-1,r2=v+4,r3=3*(v-1)-(2*v+2);openCard(hd('아스트롤라베')+lead('바늘을 돌리면 세 고리에 바늘 눈금 x를 넣은 값이 떠오른다. 셋째 고리에는 ③번 방정식의 좌변에서 우변을 뺀 식이 새겨져 있다.')+
+  '<div class="wg"><div class="row" style="font-size:18px;gap:16px"><span class="opt">첫째 고리 2'+mt('x')+'−1 → <b>'+r1+'</b></span><span class="opt">둘째 고리 '+mt('x')+'+4 → <b>'+r2+'</b></span><span class="opt">셋째 고리 → <b>'+r3+'</b></span></div>'+
+  '<div class="row" style="margin-top:10px"><button class="btn ghost" id="m" type="button">◀ 바늘</button><span style="font-size:22px">'+mt('x')+' = <b>'+v+'</b></span><button class="btn ghost" id="p" type="button">바늘 ▶</button></div></div>'+foot('<button class="btn" id="goBtn" type="button">바늘 고정</button>'));bindOk();
+  $('m').onclick=function(){if(v>-10){v--;S.av=v;save();draw();}};$('p').onclick=function(){if(v<10){v++;S.av=v;save();draw();}};
+  $('goBtn').onclick=function(){if(v===5){setF('p13');tada();msg('세 고리가 딱 맞물려 멈추자, 아스트롤라베 받침에서 낱장이 튀어나왔다!',true);}else{msg('고리들이 덜컹거리며 계속 돈다. 조건이 맞지 않는다.');leak(false);}};}
+ draw();}
+function openCrank(){if(needPage(14,'돔을 여는 손잡이. 묵직하다.'))return;var c=S.crank||0;
+ function draw(){var a=c/5*360;openCard(hd('돔 손잡이')+lead('손잡이를 1/5바퀴씩 돌린다. 지나치면 처음 자리로 되돌려야 한다.')+'<div class="wg" style="max-width:260px;margin:0 auto"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="#16203d" stroke="#9fc6ff" stroke-width="3"/>'+[0,1,2,3,4].map(function(k){var r=(k/5*360-90)*Math.PI/180;return '<line x1="'+(100+Math.cos(r)*66)+'" y1="'+(100+Math.sin(r)*66)+'" x2="'+(100+Math.cos(r)*80)+'" y2="'+(100+Math.sin(r)*80)+'" stroke="#9fc6ff" stroke-width="3"/>';}).join('')+'<g transform="rotate('+a+' 100 100)"><line x1="100" y1="100" x2="100" y2="30" stroke="#e8c46a" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="30" r="9" fill="#e8c46a"/></g><circle cx="100" cy="100" r="10" fill="#b38b2e"/></svg></div>'+
+  '<div class="row"><button class="btn ghost" id="t" type="button">1/5바퀴 돌리기</button><button class="btn ghost" id="z" type="button">처음 자리로</button></div>'+foot('<button class="btn" id="goBtn" type="button">돔 열기</button>'));bindOk();
+  $('t').onclick=function(){if(c>=15){msg('너무 많이 돌렸다. 처음 자리로 되돌리자.');return;}c++;S.crank=c;save();tone(300,.06,'square',.05);draw();};$('z').onclick=function(){c=0;S.crank=0;save();draw();};
+  $('goBtn').onclick=function(){if(c===8){setF('p14');tada();closeCard();toast('끼이익— 돔이 열리며 꼭대기로 오르는 별빛 계단이 내려왔다! 손잡이를 다시 살피면 올라간다.');}else{msg('돔이 덜컹하고 멈췄다. 돌린 양이 맞지 않는다.');leak(false);}};}
+ draw();}
+/* ===== ROOM 4 puzzles ===== */
+function openScoop(){if(F('p15')){toast('솥이 금빛으로 끓는다.');return;}if(needPage(15,'붉게 끓는 소환의 솥. 옆에 별가루 단지와 국자가 있다.'))return;var n=0;
+ function draw(){openCard(hd('소환의 솥')+lead('국자로 별가루를 한 번에 한 국자씩 떠 넣는다. 다 넣었으면 젓는다.')+'<div class="wg" style="text-align:center"><svg viewBox="0 0 240 150" style="max-width:300px;margin:0 auto"><ellipse cx="120" cy="60" rx="90" ry="26" fill="#2a1a28" stroke="#e57a9b" stroke-width="3"/><ellipse cx="120" cy="60" rx="78" ry="19" fill="#7a2a4a"/>'+Array.from({length:n},function(_,i){return '<circle cx="'+(60+(i*29)%120)+'" cy="'+(54+(i*13)%14)+'" r="4" fill="#ffe9a0"/>';}).join('')+'<path d="M40 60q0 80 80 80t80-80" fill="#1a1018"/></svg></div>'+
+  '<div class="row"><button class="btn ghost" id="sc" type="button">별가루 한 국자</button><button class="btn ghost" id="em" type="button">솥 비우기</button></div>'+foot('<button class="btn" id="goBtn" type="button">휘휘 젓기</button>'));bindOk();
+  $('sc').onclick=function(){if(n<20){n++;tone(1000+n*20,.05,'sine');draw();}};$('em').onclick=function(){n=0;draw();};
+  $('goBtn').onclick=function(){if(n===5){setF('p15');tada();msg('솥이 금빛으로 일렁이더니, 김 속에서 낱장 하나가 떠올라 솥 옆에 내려앉았다!',true);}else{n=0;msg('푸시시… 솥이 시커멓게 가라앉았다. 별가루 양이 틀렸다. 솥을 비웠다.');leak(false);}};}
+ draw();}
+function openBox(){if(F('p16')){toast('금빛 제물 상자가 완성되어 있다.');return;}if(needPage(16,'가로 2 cm, 세로 3 cm로 굳은 상자 틀. 높이만 조절할 수 있다.'))return;var h=S.bh||4;
+ function draw(){var s='<svg viewBox="0 0 300 220"><rect width="300" height="220" fill="#2e1428"/>';var H=h*12,x=110,y=190;s+='<path d="M'+x+' '+y+'l40 -16 l60 0 l-40 16z" fill="#7a3a5a"/><rect x="'+x+'" y="'+(y-H)+'" width="60" height="'+H+'" fill="rgba(232,196,106,.35)" stroke="#e8c46a"/><path d="M'+(x+60)+' '+y+'l40 -16v-'+H+'l-40 16z" fill="rgba(232,196,106,.2)" stroke="#e8c46a"/><path d="M'+x+' '+(y-H)+'l40 -16h60l-40 16z" fill="rgba(232,196,106,.5)" stroke="#e8c46a"/>';
+  s+='<text x="'+(x+30)+'" y="'+(y+18)+'" fill="#fff" text-anchor="middle" font-size="12">가로 2 cm</text><text x="'+(x+92)+'" y="'+(y+2)+'" fill="#fff" font-size="12">세로 3 cm</text><text x="'+(x-8)+'" y="'+(y-H/2)+'" fill="#fff" text-anchor="end" font-size="13">높이 '+h+' cm</text></svg>';
+  openCard(hd('제물 상자 틀')+lead('상자 틀의 높이를 1 cm씩 바꾼다.')+'<div class="wg" style="max-width:360px;margin:0 auto">'+s+'</div><div class="row"><button class="btn ghost" id="m" type="button">− 1 cm</button><button class="btn ghost" id="p" type="button">+ 1 cm</button></div>'+foot('<button class="btn" id="goBtn" type="button">상자 빚기</button>'));bindOk();
+  $('m').onclick=function(){if(h>1){h--;S.bh=h;save();draw();}};$('p').onclick=function(){if(h<15){h++;S.bh=h;save();draw();}};
+  $('goBtn').onclick=function(){if(h===10){setF('p16');tada();msg('금빛 상자가 완성되자 뚜껑이 열리며 낱장이 나왔다!',true);}else{msg('상자가 흐물흐물 무너졌다. 겉넓이가 맞지 않는다.');leak(false);}};}
+ draw();}
+function openMirror(i){var m=MIR[i];if(F('p17')){toast(S.mirror[i]?'깨진 거울 조각.':'거울에 '+m.t+'가 비친다.');return;}
+ if(!found(17)){toast('거울에 「'+m.t+'」가 비친다. 거울 속 내 얼굴이 묘하게 일그러져 있다.');return;}
+ if(S.mirror[i]){toast('이미 깨진 거울이다.');return;}
+ openCard(hd('거울 「'+m.t+'」')+lead('거울에 일차식 「'+m.t.replace(/x/g,'x')+'」가 비친다. 깨뜨린 거울은 되돌릴 수 없다(진짜를 깨면 모두 되살아난다).')+foot('<button class="btn" id="goBtn" type="button">지팡이로 깨뜨리기</button>'));bindOk();
+ $('goBtn').onclick=function(){if(MIR_FAKE.indexOf(i)<0){S.mirror=[0,0,0,0,0];save();closeCard();leak('쨍그랑— 진짜 거울이었다! 깨진 조각들이 거꾸로 날아가 모든 거울이 되살아났다.');return;}
+  S.mirror[i]=1;save();tone(1500,.3,'triangle');closeCard();var all=MIR_FAKE.every(function(k){return S.mirror[k];});if(all){setF('p17');tada();toast('가짜 거울을 모두 깨뜨리자 깨진 틈에서 낱장이 빠져나왔다!');}else toast('쨍그랑! 가짜 거울 하나가 산산조각 났다.');};}
+function altarAct(){if(F('p18')){toast('소환진이 붉게 타오른다.');return;}if(needPage(18,'소환진 한가운데의 제단. 둘레에 소환석 여섯 개가 서 있다.'))return;
+ if(S.stones.join()==='1,1,1,0,0,1'){setF('p18');tada();toast('두 소환석의 빛이 제단으로 모이자 소환진이 타오르며 낱장 하나가 소환되었다!');}
+ else{S.stones=[0,0,0,0,0,0];save();leak('제단이 부르르 떨더니 소환석의 불이 모두 꺼졌다. 밝힌 돌이 맞지 않는다.');}}
+function openPortal(){if(needPage(19,'잠든 귀환의 문. 모래시계 두 개와 룬 하나가 박혀 있다.'))return;
+ var st=S.pt||{a:0,b:0,d:-1},D=[1250,1500,1750,2000,2250];
+ function draw(){openCard(hd('귀환의 문')+lead('형의 모래시계, 동생의 모래시계, 가운데 룬을 맞춘 뒤 문을 연다.')+'<div class="wg">'+
+  '<div class="slider"><span>형의 모래시계</span><input type="range" min="0" max="40" step="5" value="'+st.a+'" id="sa" aria-label="형의 모래시계"><b>'+st.a+'분</b></div>'+
+  '<div class="slider"><span>동생의 모래시계</span><input type="range" min="0" max="40" step="5" value="'+st.b+'" id="sb" aria-label="동생의 모래시계"><b>'+st.b+'분</b></div>'+
+  '<div class="row">'+D.map(function(v,i){return '<button class="opt'+(st.d===i?' on':'')+'" data-i="'+i+'" type="button">룬 '+v+' m</button>';}).join('')+'</div></div>'+foot('<button class="btn" id="goBtn" type="button">귀환의 문 열기</button>'));bindOk();
+  $('sa').oninput=function(){st.a=+this.value;S.pt=st;save();this.parentNode.querySelector('b').textContent=st.a+'분';};
+  $('sb').oninput=function(){st.b=+this.value;S.pt=st;save();this.parentNode.querySelector('b').textContent=st.b+'분';};
+  cardEl.querySelectorAll('[data-i]').forEach(function(b){b.onclick=function(){st.d=+b.dataset.i;S.pt=st;save();draw();};});
+  $('goBtn').onclick=function(){if(st.a===25&&st.b===35&&st.d===2){setF('win');closeCard();finale();}else{msg('문이 웅웅 울리다 잠잠해졌다. 재현한 순간이 맞지 않는다.');leak(false);}};}
+ draw();}
+/* ===== room change / ending ===== */
+var fading=false;
+function go(r){if(fading)return;fading=true;$('fade').style.opacity=1;tone(330,.5,'sine');setTimeout(function(){S.r=r;var s=R[r].start;P.x=s[0];P.y=s[1];P.fx=P.x;P.fy=P.y;P.mv=null;P.path=[];P.pend=null;if(S.hold&&r>0)S.hold=null;save();renderUI();$('fade').style.opacity=0;fading=false;toast(R[r].intro);},500);}
+function finale(){tada();toast('귀환의 문이 눈부시게 열린다!');setTimeout(showWin,2400);}
+function showWin(){var sec=Math.round((Date.now()-S.t0)/1000),m=Math.floor(sec/60);$('winSub').textContent='걸린 시간 '+m+'분 '+(sec%60)+'초 · 새어 나간 마나 '+S.wrongs+'번 · 힌트 '+S.hints+'번';
+ $('winStory').innerHTML='형의 모래시계는 25분, 동생의 모래시계는 35분, 룬에는 1750 m. 두 형제가 만난 순간이 그대로 재현되자 귀환의 문이 열리고, 눈부신 빛 너머로 탑 바깥의 아침 하늘이 보였다.<br>문을 나서자 여행에서 돌아온 대마법사 에녹이 빙그레 웃으며 기다리고 있었다. "문자로 식을 세우고, 등식의 성질로 방정식을 풀 줄 아는 견습생이라면… 이제 한 사람의 마법사로구나." <b>마법사의 탑 탈출 성공!</b>';$('win').hidden=false;}
+/* ===== hints ===== */
+function stages(){var r=S.r,a=[];
+ if(r===0){if(!found(1))a.push(['h1','끓는 플라스크',['플라스크 속에 종이가 비친다. 너무 뜨겁다.','옆의 알코올 버너 불을 먼저 끄자.']]);
+  if(!found(2))a.push(['h2','뿌연 수정구',['수정구 속이 뿌옇다. 닦아 보자.','여러 번 살피면(닦으면) 안개가 걷힌다.']]);
+  if(!found(3))a.push(['h3','붉은 양탄자',['양탄자 밑이 수상하다.','양탄자를 살피면 걷어 낼 수 있다.']]);
+  if(!found(4))a.push(['h4','잠든 고양이',['고양이가 방석 위의 종이를 깔고 잔다.','구석 생선 통에서 생선을 꺼내 들고 고양이를 살피자.']]);
+  if(found(1)&&!F('s1'))a.push(['h5','약병 선반',['거스름돈 = 낸 돈 − 쓴 돈. 쓴 돈은 3x+2y원.','5000 − 3x − 2y 약병을 골라 솥에 붓자.']]);
+  if(found(2)&&!F('s2'))a.push(['h6','룬 마법진',['④ a÷b×c는 앞에서부터 차례로: (a÷b)×c = ac/b.','ac/b 룬 돌을 들고 마법진을 살피자.']]);
+  if(found(3)&&!F('s3'))a.push(['h7','표어 두루마리',['넓이 = 10(x−2). 10(x−2)=60을 풀자.','x−2=6 → x=8. 가로를 8 cm로!']]);
+  if(found(4)&&!F('s4'))a.push(['h8','다섯 촛대',['값: ① 7, ② −9, ③ −6, ④ −3/2, ⑤ 5.','순서: 3x−y → xy → y/x → 2x+3y → x²+y']]);
+  if(F('s1')&&F('s2')&&F('s3')&&F('s4'))a.push(['h9','나선 계단',['봉인이 모두 풀렸다. 오른쪽 위 구석의 계단을 살피자.']]);return a;}
+ if(r===1){if(!found(5))return[['i1','날아다니는 책',['책이 독서대에 잠깐씩 내려앉는다.','책이 독서대에 앉아 있을 때 독서대를 살피자.']]];
+  if(!F('p5'))return[['i2','세 칸 책장',['문자가 같은 항끼리 동류항. 상수항끼리도 동류항.','x 칸: 3x, −x / y 칸: −2y, 4y / 상수 칸: 5, −7']]];
+  if(!found(6))return[['i3','떨어진 낱장',['책장 앞 바닥의 낱장을 줍자.']]];
+  if(!F('p6'))return[['i4','빛구슬',['계산 결과는 −2x+6.','−2x+6=0 → x=3. 빛구슬을 정확히 3개 깨우고 대야를 살피자.']]];
+  if(!found(7))return[['i5','대야 옆',['대야 옆에 떠오른 낱장을 줍자.']]];
+  if(!F('p7'))return[['i6','번호 책장',['계산 결과는 (x−5)/4. (x−5)/4 = 2를 풀자.','x−5=8 → x=13. 13번 책!']]];
+  if(!found(8))return[['i7','책장 앞',['번호 책장 앞 낱장을 줍자.']]];
+  if(!F('p8'))return[['i8','유령 사서',['어떤 다항식 = (−x+5)+(2x−3) = x+2.','(x+2)+(2x−3) = 3x−1']]];
+  if(!found(9))return[['i9','유령 책상 옆',['유령 책상 옆 낱장을 줍자.']]];
+  if(!F('p9'))return[['i10','항등식의 문',['4(x+2)−5 = 4x+3 = 3x+□','□ = x+3. 고르고 문 밀기!']]];return[['i11','문',['열린 문을 살피면 3층으로 간다.']]];}
+ if(r===2){if(!found(10))return[['j1','별자리 지구본',['지구본을 여러 번 돌려 보자.','네 번 돌리면 열린다.']]];
+  if(!F('p10'))return[['j2','쌍둥이 저울',['먼저 양쪽에 4를 더하고, 양쪽을 3으로 나누자.','3x−4=11 → 3x=15 → x=5.']]];
+  if(!F('p10d'))return[['j3','별지도 서랍',['저울 오른쪽에 남은 무게는 5.','5번 서랍을 열자.']]];
+  if(!found(11))return[['j4','서랍 앞',['서랍장 앞 낱장을 줍자.']]];
+  if(!F('p11'))return[['j5','망원경 렌즈',['이항 = 양변에서 3을 뺀 것: 4x=19−3.','4x=19−3, 4x+3−3=19−3, 4x=16 세 렌즈!']]];
+  if(!found(12))return[['j6','망원경 앞',['망원경 앞 낱장을 줍자.']]];
+  if(!F('p12'))return[['j7','별 잇기',['해: ① 4, ② −2, ③ 0, ④ 7, ⑤ −5.','⑤ → ② → ③ → ① → ④ 순서로 잇자.']]];
+  if(!found(13))return[['j8','탁자 옆',['별지도 탁자 옆 낱장을 줍자.']]];
+  if(!F('p13'))return[['j9','아스트롤라베',['2x−1=x+4의 해는 x=5. ③ 3(x−1)−(2x+2)도 x=5에서 0.','바늘을 5에 맞추자.']]];
+  if(!found(14))return[['j10','아스트롤라베 옆',['아스트롤라베 옆 낱장을 줍자.']]];
+  if(!F('p14'))return[['j11','돔 손잡이',['양변에 10을 곱하면 7x−3=2x+5 → x=8/5 = 1과 3/5.','1/5바퀴를 8번 돌리자.']]];return[['j12','돔',['손잡이를 다시 살피면 꼭대기로 올라간다.']]];}
+ if(!found(15))return[['k1','이빨 달린 상자',['상자가 내 움직임을 눈으로 따라온다.','상자의 위·아래·왼쪽·오른쪽 네 칸을 모두 밟으며 한 바퀴 돌자.']]];
+ if(!F('p15'))return[['k2','소환의 솥',['x=3, a=5.','5×3−7=8, 3+5=8 → 별가루 5국자.']]];
+ if(!found(16))return[['k3','솥 옆',['솥 옆 낱장을 줍자.']]];
+ if(!F('p16'))return[['k4','제물 상자',['겉넓이 2(2×3+2h+3h)=112.','12+10h=112 → h=10.']]];
+ if(!found(17))return[['k5','상자 옆',['상자 틀 옆 낱장을 줍자.']]];
+ if(!F('p17'))return[['k6','거울',['x의 계수가 4이면 m−n=4×4=16. 계수가 4가 아닌 거울이 가짜.','−2x+3 거울과 3x−1 거울을 깨뜨리자.']]];
+ if(!found(18))return[['k7','거울 조각 사이',['상자 옆 바닥의 낱장을 줍자.']]];
+ if(!F('p18'))return[['k8','소환석',['ax=6이므로 x=6/a. 자연수가 되는 a는 1, 2, 3, 6.','a=1, 2, 3, 6 돌만 밝히고 제단을 살피자.']]];
+ if(!found(19))return[['k9','제단 위',['제단 위쪽 낱장을 줍자.']]];
+ return[['k10','귀환의 문',['70x=50(x+10) → x=25. 형은 25분, 동생은 10+25=35분 걸었다.','만난 곳: 70×25=1750 m.']]];}
+function openHints(){var st=stages(),h=hd('힌트 수정구')+lead('수정구에 지금 할 수 있는 일이 비친다. 힌트를 볼 때마다 기록된다.');
+ if(!st.length)h+='<div class="hint">지금은 앞으로 나아가면 된다.</div>';
+ st.forEach(function(s){var n=S.hn[s[0]]||0;h+='<div class="hint"><b>'+s[1]+'</b>';for(var i=0;i<n;i++)h+='<div>• '+s[2][i]+'</div>';if(n<s[2].length)h+='<div style="margin-top:6px"><button class="btn ghost" data-h="'+s[0]+'" type="button">'+(n?'더 들여다보기':'수정구 들여다보기')+' ('+n+'/'+s[2].length+')</button></div>';h+='</div>';});
+ openCard(h+foot());bindOk();cardEl.querySelectorAll('[data-h]').forEach(function(b){b.onclick=function(){S.hn[b.dataset.h]=(S.hn[b.dataset.h]||0)+1;S.hints++;save();openHints();};});}
+function openNB(){var h=hd('모은 마법서')+lead('낱장을 눌러 다시 펼친다. 민트색은 수수께끼까지 푼 낱장.')+'<div class="nbg">';for(var k=1;k<=19;k++){var g=found(k);h+='<div class="nb'+(g?' got':'')+(g&&F(SOLVED[k])?' sol':'')+'" '+(g?'data-k="'+k+'" role="button" tabindex="0"':'')+'>'+(g?k:'?')+'</div>';}
+ openCard(h+'</div>'+foot());bindOk();cardEl.querySelectorAll('[data-k]').forEach(function(e){e.onclick=function(){showProb(+e.dataset.k);};});}
+function renderUI(){$('floorName').textContent=FLOORS[S.r];var p='';for(var k=1;k<=19;k++){var g=found(k);p+='<div class="pg'+(g?' got':'')+(g&&F(SOLVED[k])?' sol':'')+'" '+(g?'data-k="'+k+'" role="button" tabindex="0" title="'+k+'장"':'')+'>'+k+'</div>';}$('pages').innerHTML=p;
+ var b='';if(S.hold==='fish')b+='<span>🐟 절인 생선</span>';if(S.hold&&S.hold.indexOf('rune')===0){var r=RUNES[+S.hold.slice(4)];b+='<span>🪨 룬 돌 '+(r[1]?r[0]+'/'+r[1]:r[0])+'</span>';}if(!b)b='<span style="opacity:.5">비어 있음</span>';$('bag').innerHTML=b;
+ var m='';for(var i=0;i<5;i++)m+='<i class="'+(i<S.mana?'':'off')+'"></i>';$('mana').innerHTML=m;}
+$('pages').onclick=function(e){var d=e.target.closest('[data-k]');if(d)showProb(+d.dataset.k);};
+$('hintBtn').onclick=openHints;$('nbBtn').onclick=openNB;$('sndBtn').onclick=function(){SND=!SND;this.textContent=SND?'소리 켬':'소리 끔';};
+function dropItem(){if(!S.hold){toast('들고 있는 것이 없다.');return;}var w=S.hold;S.hold=null;save();renderUI();toast(w==='fish'?'생선을 통에 도로 넣었다.':'룬 돌을 원래 자리에 내려놓았다.');}
+/* input */
+var KM={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};
+document.addEventListener('keydown',function(e){if(screensOn())return;if(isOpen()){if(e.key==='Escape')closeCard();return;}var tg=e.target&&e.target.tagName;if(tg==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+ var k=KM[e.key];if(k){keys[k]=1;P.path=[];e.preventDefault();return;}if(e.key==='e'||e.key==='E'||e.key===' '||e.key==='Enter'){actNear();e.preventDefault();}else if(e.key==='q'||e.key==='Q')dropItem();});
+document.addEventListener('keyup',function(e){var k=KM[e.key];if(k)keys[k]=0;});
+window.addEventListener('blur',function(){keys.up=keys.down=keys.left=keys.right=0;});
+document.querySelectorAll('.cb').forEach(function(b){var k=b.dataset.k;b.addEventListener('pointerdown',function(e){e.preventDefault();if(isOpen())return;if(k==='act'){actNear();return;}if(k==='drop'){dropItem();return;}keys[k]=1;P.path=[];});['pointerup','pointerleave','pointercancel'].forEach(function(ev){b.addEventListener(ev,function(){if(keys[k]!==undefined)keys[k]=0;});});});
+function actNear(){if(busy())return;var o=nearestObj();if(o){o.act(o);return;}toast('손이 닿는 곳에 살펴볼 만한 것이 없다.');}
+function toScreen(e){var r=cv.getBoundingClientRect();return{x:((e.clientX-r.left)/r.width*VW-WX)/WS,y:((e.clientY-r.top)/r.height*VH-WY)/WS};}
+cv.addEventListener('pointermove',function(e){mouse=toScreen(e);hover=objAtScreen(mouse.x,mouse.y);});
+cv.addEventListener('pointerleave',function(){mouse=null;hover=null;});
+cv.addEventListener('pointerdown',function(e){if(isOpen()||screensOn())return;try{cv.focus({preventScroll:true});}catch(_){}var p=toScreen(e),o=objAtScreen(p.x,p.y);
+ if(o){if(near(o)&&!busy()){o.act(o);return;}var path=bfs(goalsFor(o));if(path){P.path=path;P.pend=o;if(!path.length&&!busy()){P.pend=null;o.act(o);}}else toast('그쪽으로 갈 길이 없다.');return;}
+ var t=tileAt(p.x,p.y);if(!t||!walk(t[0],t[1]))return;var path2=bfs([t[0]+','+t[1]]);if(path2){P.path=path2;P.pend=null;}});
+/* start */
+function start(n){if(n){try{localStorage.removeItem(KEY);}catch(e){}S=fresh();}S.started=true;P.x=S.x;P.y=S.y;if(!walk(P.x,P.y)){P.x=R[S.r].start[0];P.y=R[S.r].start[1];}P.fx=P.x;P.fy=P.y;P.path=[];P.mv=null;$('intro').hidden=true;$('win').hidden=true;save();renderUI();try{cv.focus({preventScroll:true});}catch(e){}if(S.win){showWin();return;}toast(n||!S.probs.length?R[S.r].intro:'다시 탑으로 돌아왔다.');}
+load();if(S.started){$('startBtn').textContent='이어서 하기';$('newBtn').hidden=false;}
+$('startBtn').onclick=function(){start(false);};$('newBtn').onclick=function(){start(true);};$('againBtn').onclick=function(){start(true);};
+P.x=S.x;P.y=S.y;P.fx=P.x;P.fy=P.y;renderUI();requestAnimationFrame(frame);
+window.__G={get S(){return S;},P:P,F:F,found:found,go:go,busy:busy,
+ tp:function(r,x,y){S.r=r;P.x=x;P.y=y;P.fx=x;P.fy=y;P.mv=null;P.path=[];arrive();},
+ obj:function(id){return R[S.r].objs.filter(function(o){return o.id===id;})[0];},
+ act:function(id){var o=this.obj(id);if(!o)throw new Error('no '+id);o.act(o);},walkTo:function(x,y){var p=bfs([x+','+y]);P.path=p||[];}};
+</script>
+</body>
+</html>
